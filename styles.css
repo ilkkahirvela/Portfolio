@@ -1649,16 +1649,23 @@ body:has(#about) main{
   border-bottom: 1px solid rgba(255,180,84,0.16);
 }
 
+/* Shrinks to its widest line (title or meta row), and the lines stretch to
+   that width. That is what keeps the award badge clear of the meta row: the
+   badge is taller than the title line, so it also sits beside the meta, and
+   at narrower widths the title font shrinks faster than the meta row, which
+   made the meta the wider line and slid its "2026" under the badge. */
 #project-details .title-row{
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: stretch;
+  width: fit-content;
+  max-width: 100%;
   gap: 8px;
 }
 
-/* Title line + its award badge. The headline row shrinks to the heading's
-   width, and the badge is absolutely positioned just right of it, centered on
-   the title. Being out of flow, the taller badge overflows the title line
+/* Title line + its award badge. The headline row spans the title row's widest
+   line (see .title-row), and the badge is absolutely positioned just right of
+   it, centered on the title. Being out of flow, the taller badge overflows the title line
    WITHOUT stretching the row, so eyebrow/title/meta spacing stays governed by
    the title text, not the badge's size. */
 #project-details .title-headline{
@@ -1690,6 +1697,21 @@ body:has(#about) main{
   width: clamp(74px, 8.5vw, 104px);
   height: auto;
   filter: drop-shadow(0 2px 10px rgba(0,0,0,0.45));
+}
+
+/* Phones: beside the (wider) meta row the badge would run into the side
+   gutter or off screen, so it goes back beside the title itself, sized to
+   stay within the title line plus the row gap and never reach the meta row */
+@media (max-width: 400px){
+  #project-details .title-row{
+    align-items: flex-start;
+  }
+  #project-details .title-award{
+    margin-left: 16px;
+  }
+  #project-details .title-award .award-badge{
+    width: 52px;
+  }
 }
 
 #project-details .briefing-eyebrow{
