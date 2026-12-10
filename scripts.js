@@ -29,10 +29,22 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
   // stable WORLD numbering: follows the sorted order, unaffected by filtering
   allProjects.forEach((p, i) => { p._world = i; });
 
-  // tags from data
-  const tagSet = new Set();
-  allProjects.forEach(p => (p.tags || []).forEach(t => tagSet.add(String(t))));
-  const tags = ["All", ...Array.from(tagSet).sort((a, b) => a.localeCompare(b))];
+  // A few broad filters rather than a chip per tag: with a handful of projects,
+  // one chip for every tag is more noise than help. A filter that matches
+  // nothing, or every project, is left out.
+  const hasTag = tag => p => (p.tags || []).map(String).includes(tag);
+  const FILTERS = [
+    { label: "Unity", match: hasTag("Unity") },
+    { label: "C++",   match: hasTag("C++") },
+    { label: "2D",    match: hasTag("2D") },
+    { label: "3D",    match: hasTag("3D") },
+    { label: "Team",  match: p => Number(p.team) > 1 },
+    { label: "Solo",  match: p => Number(p.team) === 1 },
+  ].filter(f => {
+    const n = allProjects.filter(f.match).length;
+    return n > 0 && n < allProjects.length;
+  });
+  const tags = ["All", ...FILTERS.map(f => f.label)];
 
   let activeTag = "All";
   let searchTerm = "";
@@ -335,7 +347,7 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
     const filtered = allProjects.filter(p => {
       const matchesTag =
         activeTag === "All" ||
-        (Array.isArray(p.tags) && p.tags.map(String).includes(activeTag));
+        !!FILTERS.find(f => f.label === activeTag)?.match(p);
 
       const haystack =
         `${p.title ?? ""} ${p.description ?? ""} ${(p.tags || []).join(" ")}`.toLowerCase();
