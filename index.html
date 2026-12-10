@@ -18,8 +18,19 @@
     <!-- Load fonts without blocking first paint; display=swap shows fallback text immediately -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap"></noscript>
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="chrome.css">
+    <!-- Styles, one file per screen. Order matters (later files win ties):
+         keep it identical in project.html. -->
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/title.css">
+    <link rel="stylesheet" href="css/projects.css">
+    <link rel="stylesheet" href="css/skills.css">
+    <link rel="stylesheet" href="css/contact.css">
+    <link rel="stylesheet" href="css/footer.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/project.css">
+    <link rel="stylesheet" href="css/lightbox.css">
+    <link rel="stylesheet" href="css/motion.css">
+    <link rel="stylesheet" href="css/chrome.css">
 </head>
 <body>
     <header>

@@ -1,0 +1,326 @@
+/* Continue screen and contact buttons (index.html #contact). Load order: see the <link> list in index.html. */
+
+/* ============================
+   Contact
+============================ */
+#contact h2{
+  color: var(--accent2);
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+#contact p{
+  max-width: 70ch;
+  color: var(--text);
+  opacity: 0.95;
+}
+
+/* Continue screen */
+.continue-screen{
+  position: relative;
+  margin-top: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #0A0806;
+  padding: 74px 24px 64px;
+  text-align: center;
+}
+
+/* Cabinet readout in the top corner: the credits left */
+.continue-hud{
+  position: absolute;
+  top: 16px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  justify-content: flex-end;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.continue-hud b{
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* Fixed-height stage: every state recomposes inside it, so the copy and the
+   buttons below never move when the screen switches */
+.continue-stage{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 11.5rem;
+}
+
+.continue-stage.is-off{
+  animation: crtOff 0.17s ease-in both;
+}
+
+.continue-stage.is-on{
+  animation: crtOn 0.3s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+/* #contact prefix on the text rules below: outranks the `#contact p` text
+   color, which was muting the amber (same trap as #about p vs .press-start) */
+#contact .continue-eyebrow{
+  margin: 0 0 10px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+#contact .continue-eyebrow:empty{
+  display: none;
+}
+
+.continue-title{
+  margin: 0;
+  font-family: var(--mono);
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+#contact .continue-count{
+  margin: 18px 0 12px;
+  font-family: var(--mono);
+  font-size: 4.4rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+  text-shadow: 0 0 34px rgba(255,180,84,0.45);
+}
+
+@keyframes countTick{
+  0%  { transform: scale(1.28); }
+  100%{ transform: scale(1); }
+}
+
+.continue-count.tick{
+  animation: countTick 0.22s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+/* Timer bar: drains across the whole countdown (scripts.js sets scaleX) */
+.continue-bar{
+  width: 132px;
+  height: 4px;
+  margin: 0 auto;
+  border-radius: 1px;
+  background: rgba(255,180,84,0.14);
+  overflow: hidden;
+}
+
+.continue-bar i{
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(255,180,84,0.6);
+  transform-origin: left;
+}
+
+/* Takeover states: the question and the timer leave, one line owns the stage */
+.continue-screen:not([data-state="continue"]):not([data-state="last"]) .continue-timer{
+  display: none;
+}
+
+.continue-screen:not([data-state="continue"]):not([data-state="last"]) .continue-title{
+  font-size: clamp(2.4rem, 8vw, 4.6rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+#contact .continue-screen[data-state="over"] .continue-title,
+#contact .continue-screen[data-state="free"] .continue-title,
+#contact .continue-screen[data-state="joined"] .continue-title{
+  color: var(--accent);
+  text-shadow: 0 0 34px rgba(255,180,84,0.45);
+}
+
+@media (prefers-reduced-motion: reduce){
+  .continue-stage.is-off,
+  .continue-stage.is-on{
+    animation: none !important;
+  }
+}
+
+.continue-screen p{
+  margin-left: auto;
+  margin-right: auto;
+  text-wrap: balance;
+  max-width: 60ch;
+}
+
+/* Idling-cabinet breathe instead of a hard blink: stays readable, still alive */
+@keyframes coinBreathe{
+  0%, 100%{ opacity: 1; }
+  50%     { opacity: 0.4; }
+}
+
+#contact .insert-coin{
+  margin: 20px auto 0;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+  animation: coinBreathe 2.5s ease-in-out infinite;
+}
+
+.continue-screen .contact-links{
+  justify-content: center;
+}
+
+#contact strong{
+  color: var(--accent);
+}
+
+.contact-links{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 1.25rem;
+}
+
+/* Arcade buttons: credit slots on the continue screen */
+.contact-btn{
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 22px;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.contact-btn:hover{
+  background: var(--accent);
+  color: #0B0908;
+  border-color: var(--accent);
+}
+
+/* Brand color lives on the icon at rest (main-branch palette); email stays
+   amber. All flip to neutral dark when the button fills amber on hover. */
+.contact-btn svg{ color: var(--accent); transition: color 0.15s ease; }
+.contact-btn--itch svg{ color: #fa5c5c; }
+.contact-btn--secondary svg{ color: #0FBF3E; }
+.contact-btn:hover svg{ color: #0B0908; }
+
+button.contact-btn{
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+}
+
+/* Keep trigger styled as hovered while popover is open */
+.email-wrap:hover .email-trigger,
+.email-wrap:focus-within .email-trigger{
+  background: var(--accent);
+  color: #0B0908;
+  border-color: var(--accent);
+}
+.email-wrap:hover .email-trigger svg,
+.email-wrap:focus-within .email-trigger svg{
+  color: #0B0908;
+}
+
+/* Email popover */
+.email-wrap{
+  position: relative;
+}
+
+/* Invisible bridge: keeps :hover alive while cursor crosses the gap */
+.email-wrap::after{
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 6px;
+}
+
+.email-popover{
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 100;
+
+  min-width: 210px;
+  overflow: hidden;
+  white-space: nowrap;
+
+  background: rgba(16,14,11,0.96);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.55);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-6px);
+  /* visibility keeps the closed popover out of the tab order and the
+     accessibility tree; its delay lets the fade-out finish first */
+  visibility: hidden;
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0s linear 0.15s;
+}
+
+.email-wrap:hover .email-popover,
+.email-wrap:focus-within .email-popover,
+.email-wrap.is-open .email-popover{
+  opacity: 1;
+  pointer-events: all;
+  transform: translateY(0);
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.email-popover__item{
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 10px 14px;
+
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+  text-align: left;
+
+  background: none;
+  border: none;
+  border-bottom: 1px solid rgba(255,180,84,0.10);
+  cursor: pointer;
+
+  transition: background 0.1s ease, color 0.1s ease;
+}
+
+.email-popover__item:last-child{
+  border-bottom: none;
+}
+
+.email-popover__item:hover{
+  background: rgba(255,180,84,0.10);
+  color: var(--accent);
+}

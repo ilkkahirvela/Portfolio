@@ -1,0 +1,228 @@
+/* Tokens, base type, header, layout, page fade-in. Shared by every page. Load order: see the <link> list in index.html. */
+
+/* ============================
+   Theme
+============================ */
+:root{
+  --bg: #0B0908;
+  --panel: #161310;
+  --panel2: #1B1712;
+
+  --text: #EDE6DA;
+  --muted: #9A9184;
+
+  --accent: #FFB454;
+  --accent2: #FFB454;
+  --green: #9ECE6A;
+
+  --border: rgba(255,180,84,0.18);
+
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+
+  --mono: "JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+  --sans: "IBM Plex Sans", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+
+/* ============================
+   Base
+============================ */
+html{
+  scroll-padding-top: 68px;
+}
+
+* { box-sizing: border-box; }
+
+body{
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  margin: 0;
+  padding: 56px 0 0 0;
+  background-color: var(--bg);
+  color: var(--text);
+  max-width: 100%;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  transition: opacity 0.12s ease;
+}
+
+body.page-exit{
+  opacity: 0;
+}
+
+::selection{
+  background: rgba(255,180,84,0.30);
+  color: var(--text);
+}
+
+::-webkit-scrollbar{
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track{
+  background: #0B0908;
+}
+
+::-webkit-scrollbar-thumb{
+  background: rgba(255,180,84,0.35);
+  border-radius: 0;
+}
+
+::-webkit-scrollbar-thumb:hover{
+  background: rgba(255,180,84,0.6);
+}
+
+/* Firefox only: in Chromium the standard scrollbar-color/width props would
+   override the square ::-webkit-scrollbar styles with the default rounded thumb */
+@supports not selector(::-webkit-scrollbar){
+  html{
+    scrollbar-color: rgba(255,180,84,0.45) #0B0908;
+  }
+}
+
+a{ color: inherit; }
+
+/* Chrome typography: mono carries the game-UI identity, sans carries prose */
+h1, h2, h3,
+.name,
+header nav ul li a,
+.tech-tag, .filter-chip, .stamp,
+.year, .results, .skill-group-label, .pips-legend,
+.duration-label, .team-label, .level-enter,
+.contact-btn, .email-popover__item,
+.back-to-top, .empty-state,
+#project-details .back-link,
+#project-details .btn{
+  font-family: var(--mono);
+}
+
+/* ============================
+   Header
+============================ */
+header{
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+
+  background: var(--bg);
+  color: var(--text);
+
+  box-shadow: 0 2px 10px rgba(0,0,0,0.35);
+  border-bottom: 1px solid var(--line-soft);
+
+  transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.28s ease;
+}
+
+/* On the home page the title screen owns the identity: the header slides in
+   only once the visitor scrolls past it (class managed in scripts.js) */
+header.header-hidden{
+  transform: translateY(-100%);
+  box-shadow: none;
+}
+
+header.scrolled{
+  background: rgba(11,9,8,0.85);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 2px 24px rgba(0,0,0,0.6);
+}
+
+.header-container{
+  max-width: 1100px;
+  height: 56px;
+  margin: 0 auto;
+  padding: 0 20px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.name{
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  line-height: 1;
+}
+
+header nav ul{
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  gap: 26px;
+}
+
+header nav ul li a{
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: color 0.15s ease;
+}
+
+header nav ul li a::before{
+  content: "▸";
+  content: "▸" / ""; /* decorative: kept out of the link's spoken name */
+  display: inline-block;
+  font-size: var(--arrow-ui);
+  color: var(--accent);
+  opacity: 0;
+  transform: translate(-8px, var(--arrow-nudge-cursor));
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+header nav ul li a:hover,
+header nav ul li a:focus-visible,
+header nav ul li a.active{
+  color: var(--accent);
+}
+
+header nav ul li a:hover::before,
+header nav ul li a:focus-visible::before,
+header nav ul li a.active::before{
+  opacity: 1;
+  transform: translate(0, var(--arrow-nudge-cursor));
+}
+
+/* ============================
+   Sections / Layout
+============================ */
+section{
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 3.5rem 20px;
+}
+
+.section-head{ margin-bottom: 1.25rem; }
+
+.muted{
+  color: var(--muted);
+  margin: 0.25rem 0 0 0;
+}
+
+/* ============================
+   Page load fade-in
+============================ */
+@keyframes fadeUp{
+  from{ opacity: 0; transform: translateY(20px); }
+  to  { opacity: 1; transform: translateY(0); }
+}
+
+#about   { animation: fadeUp 0.5s ease both; }
+#projects{ animation: fadeUp 0.5s ease 0.08s both; }
+#tech-exp{ animation: fadeUp 0.5s ease 0.14s both; }
+#contact { animation: fadeUp 0.5s ease 0.18s both; }

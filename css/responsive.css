@@ -1,0 +1,54 @@
+/* Small-screen overrides for the home screens and the header (the header part applies to project pages too). Load order: see the <link> list in index.html. */
+
+/* ============================
+   Responsive (main page)
+============================ */
+@media (max-width: 640px){
+  .level-card{
+    flex-basis: 300px;
+  }
+
+  .projects-toolbar{
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .project-search{
+    flex: none;
+    width: 100%;
+  }
+
+  .results{
+    margin-left: 0;
+  }
+
+  .contact-links{
+    flex-direction: column;
+  }
+
+  .contact-btn{
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px){
+  .name{
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+  }
+
+  header nav ul{ gap: 13px; }
+
+  header nav ul li a{
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+  }
+
+  /* no hover on touch: drop the ▸ cursor's reserved space so
+     three links + logo fit a 360px viewport on one line */
+  header nav ul li a::before{ display: none; }
+
+  #about h1{
+    font-size: clamp(1.6rem, 6vw, 2.2rem);
+  }
+}

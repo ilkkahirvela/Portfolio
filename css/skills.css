@@ -1,0 +1,201 @@
+/* Stat sheet (index.html #tech-exp). Load order: see the <link> list in index.html. */
+
+/* ============================
+   Technical Experience
+============================ */
+#tech-exp h2{
+  color: var(--accent2);
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.stat-legend{
+  margin: 0.4rem 0 0;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Wrap only between legend items, never inside one ("LVL / 1 · Basics") */
+.stat-legend span{
+  white-space: nowrap;
+}
+
+.charsheet{
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 22px;
+  align-items: start;
+  margin-top: 24px;
+}
+
+/* Character card */
+.char-card{
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  padding: 22px;
+}
+
+/* 25×27 source sprite at 4×: integer scale keeps the pixels uniform */
+#avatarImg{
+  width: 100px;
+  height: 108px;
+  image-rendering: pixelated;
+  border: 1px solid rgba(255,180,84,0.14);
+  border-radius: var(--radius-sm);
+  background: #0A0806;
+}
+
+.char-rows{
+  width: 100%;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+}
+
+.char-rows div{
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255,180,84,0.09);
+  letter-spacing: 0.05em;
+}
+
+.char-rows div:last-child{
+  border-bottom: none;
+}
+
+.char-rows b{
+  font-weight: 600;
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.char-rows span{
+  color: var(--text);
+  text-align: right;
+}
+
+@keyframes ledPulse{
+  50%{ opacity: 0.4; }
+}
+
+.char-rows .online{
+  color: var(--green);
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+}
+
+.char-rows .online::before{
+  content: "● ";
+  content: "● " / "";
+  animation: ledPulse 2.2s ease infinite;
+}
+
+/* Stat card */
+.stat-card{
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  padding: 20px 22px;
+  font-family: var(--mono);
+}
+
+.stat-group-label{
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.stat-rows{
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 0 32px;
+}
+
+.stat-row{
+  display: grid;
+  grid-template-columns: minmax(80px, 1fr) 76px 44px;
+  gap: 12px;
+  align-items: center;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(255,180,84,0.07);
+  font-size: 0.78rem;
+}
+
+.stat-cells{
+  display: flex;
+  gap: 5px;
+}
+
+.stat-cells b{
+  position: relative;
+  flex: 1;
+  height: 11px;
+  border: 1px solid rgba(255,180,84,0.3);
+  border-radius: 1px;
+  overflow: hidden;
+  transition: border-color 0.35s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.stat-cells b::after{
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+/* Cells fill left-to-right when the sheet scrolls into view (.go via JS) */
+.stat-card.go .stat-cells b.on::after{
+  transform: scaleX(1);
+}
+
+/* Filled cells light their frame to the accent so the bar reads as one
+   solid block: a faint frame over the dark panel otherwise misaligns with
+   the fill at fractional display scaling and looks like a notch on top. */
+.stat-card.go .stat-cells b.on{
+  border-color: var(--accent);
+}
+
+.stat-cells b.on:nth-child(1), .stat-cells b.on:nth-child(1)::after{ transition-delay: 0.05s; }
+.stat-cells b.on:nth-child(2), .stat-cells b.on:nth-child(2)::after{ transition-delay: 0.2s; }
+.stat-cells b.on:nth-child(3), .stat-cells b.on:nth-child(3)::after{ transition-delay: 0.35s; }
+
+.stat-lvl{
+  text-align: right;
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+@media (max-width: 760px){
+  .charsheet{
+    grid-template-columns: 1fr;
+  }
+}

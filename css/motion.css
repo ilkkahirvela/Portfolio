@@ -1,0 +1,21 @@
+/* Reduced-motion overrides. Keep this file after the others. Load order: see the <link> list in index.html. */
+
+/* ============================
+   Reduced motion
+============================ */
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  /* Blinking chrome would freeze at its dim keyframe: pin it fully visible */
+  .press-start,
+  .insert-coin,
+  .stamp-dev,
+  .char-rows .online::before{
+    animation: none !important;
+    opacity: 1 !important;
+  }
+}

@@ -1,0 +1,811 @@
+/* Project page: entrance, details layout, gallery rail, prev/next level nav, helpers. Load order: see the <link> list in index.html. */
+
+/* ============================
+   Project detail page animations
+============================ */
+#project-details .back-link{
+  animation: fadeUp 0.4s ease both;
+}
+
+#project-details .project-header{
+  animation: fadeUp 0.4s ease 0.08s both;
+}
+
+#project-details .project-section{
+  animation: fadeUp 0.4s ease both;
+}
+
+#project-details .project-section:nth-child(1){ animation-delay: 0.14s; }
+#project-details .project-section:nth-child(2){ animation-delay: 0.20s; }
+#project-details .project-section:nth-child(3){ animation-delay: 0.26s; }
+#project-details .project-section:nth-child(4){ animation-delay: 0.32s; }
+#project-details .project-section:nth-child(5){ animation-delay: 0.38s; }
+
+#project-details .project-rail{
+  animation: fadeUp 0.4s ease 0.16s both;
+}
+
+/* ============================
+   Project Details
+============================ */
+
+body:has(#project-details),
+body:has(#about){
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+body:has(#about) main{
+  flex: 1;
+}
+
+#project-details{
+  flex: 1;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 3.25rem 20px;
+}
+
+/* Back link */
+/* Same arcade-button recipe as the project links / continue screen slots */
+#project-details .back-link{
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+
+  text-decoration: none;
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+#project-details .back-link:hover{
+  background: var(--accent);
+  color: #0B0908;
+  border-color: var(--accent);
+}
+
+/* Layout */
+#project-details .project-layout{
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: 32px;
+  align-items: start;
+}
+
+/* Left column */
+#project-details .project-main{
+  min-width: 0;
+}
+
+#project-details .project-header{
+  margin-bottom: 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(255,180,84,0.16);
+}
+
+/* Shrinks to its widest line (title or meta row), and the lines stretch to
+   that width. That is what keeps the award badge clear of the meta row: the
+   badge is taller than the title line, so it also sits beside the meta, and
+   at narrower widths the title font shrinks faster than the meta row, which
+   made the meta the wider line and slid its "2026" under the badge. */
+#project-details .title-row{
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: fit-content;
+  max-width: 100%;
+  gap: 8px;
+}
+
+/* Title line + its award badge. The headline row spans the title row's widest
+   line (see .title-row), and the badge is absolutely positioned just right of
+   it, centered on the title. Being out of flow, the taller badge overflows the title line
+   WITHOUT stretching the row, so eyebrow/title/meta spacing stays governed by
+   the title text, not the badge's size. */
+#project-details .title-headline{
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* Award badge beside the title: an accolade (e.g. a competition finalist
+   medal). The badge art is a transparent-cornered diamond, so a drop-shadow
+   gives it lift on the page background. */
+#project-details .title-award{
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  margin-left: 22px;
+  display: flex;
+  align-items: center;
+}
+
+#project-details .title-award:empty{
+  display: none;
+}
+
+#project-details .title-award .award-badge{
+  display: block;
+  width: clamp(74px, 8.5vw, 104px);
+  height: auto;
+  filter: drop-shadow(0 2px 10px rgba(0,0,0,0.45));
+}
+
+/* Phones: beside the (wider) meta row the badge would run into the side
+   gutter or off screen, so it goes back beside the title itself, sized to
+   stay within the title line plus the row gap and never reach the meta row */
+@media (max-width: 400px){
+  #project-details .title-row{
+    align-items: flex-start;
+  }
+  #project-details .title-award{
+    margin-left: 16px;
+  }
+  #project-details .title-award .award-badge{
+    width: 52px;
+  }
+}
+
+#project-details .briefing-eyebrow{
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 10px;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+#project-details .briefing-eyebrow:empty{
+  display: none;
+}
+
+#project-details .project-title{
+  margin: 0;
+  font-size: clamp(2.2rem, 3.4vw, 3.1rem);
+  line-height: 1.05;
+  letter-spacing: 0.2px;
+  color: var(--accent);
+}
+
+/* Matches .team-label / .duration-label beside it. At 0.95rem the year read as
+   a different tier of information than the rest of the meta row. */
+#project-details .year{
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+#project-details .project-lead{
+  margin: 14px 0 0 0;
+  max-width: 70ch;
+
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: var(--text);
+  opacity: 0.92;
+}
+
+/* Lead paragraphs (content.summary can be multiple) inherit the lead type. */
+#project-details .project-lead p{
+  margin: 0;
+}
+#project-details .project-lead p + p{
+  margin-top: 0.8em;
+}
+
+/* Sections */
+#project-details .project-section{
+  padding: 18px 0;
+  border-bottom: 1px solid rgba(255,180,84,0.12);
+}
+
+#project-details .project-section:last-child{
+  border-bottom: none;
+}
+
+#project-details h2{
+  margin: 0 0 10px 0;
+  font-size: 1.25rem;
+  letter-spacing: 0.2px;
+  color: var(--accent2);
+  border-left: 3px solid var(--accent2);
+  padding-left: 12px;
+}
+
+#project-details p{
+  margin: 0 0 12px 0;
+  max-width: 75ch;
+}
+
+#project-details .project-section p:last-child{
+  margin-bottom: 0;
+}
+
+/* Labelled subsections within a section (e.g. My Role groups) */
+#project-details .section-group + .section-group{
+  margin-top: 18px;
+}
+
+#project-details h3{
+  margin: 0 0 8px 0;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent2);
+}
+
+#project-details ul{
+  margin: 0 0 12px 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+#project-details ul:last-child{
+  margin-bottom: 0;
+}
+
+#project-details ul li{
+  position: relative;
+  padding-left: 1.1rem;
+  margin-bottom: 6px;
+  max-width: 75ch;
+}
+
+#project-details ul li:last-child{
+  margin-bottom: 0;
+}
+
+#project-details ul li::before{
+  content: "–";
+  content: "–" / "";
+  position: absolute;
+  left: 0;
+  color: var(--accent2);
+  opacity: 0.7;
+}
+
+/* Team indicator: person silhouette icon(s) */
+.title-row-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Meta indicators share one alignment basis. Both boxes are the same fixed
+   height, so both labels centre inside them identically and every text in the
+   row lands on one baseline no matter how tall the icon beside it is. The icons
+   are then centred in that same box, and an icon is the ONLY thing that should
+   ever be nudged vertically here, never the text, or the labels drift apart
+   again (which is exactly what a -1px lift on .team-indicator used to cause). */
+.team-indicator,
+.duration-indicator {
+  height: 13px;
+}
+
+.team-indicator {
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+}
+
+.team-indicator--solo,
+.team-indicator--team {
+  color: var(--muted);
+}
+
+/* Optical lift: geometric centring leaves the icon reading low, because the
+   label's line box reserves descender space below the baseline and so pushes its
+   visible glyphs up inside it. Measured against the row's ink (digits and
+   x-height letters span rows 4-12, centre 8), -1px lands the clock dead on and
+   the taller person glyph within half a pixel; -1.5px overshot it high. */
+.person-icon {
+  display: block;
+  width: 11px;
+  height: 13px;
+  flex-shrink: 0;
+  transform: translateY(-1px);
+}
+
+/* The team cluster is a single glyph whose three figures are positioned inside
+   its viewBox, so it only needs a width override. 25px is the exact footprint of
+   the old three-<svg> stack (three 11px boxes, the last two pulled back 4px). */
+.person-icon--group {
+  width: 25px;
+}
+
+/* Label beside the silhouettes ("Solo" / "6 people"). Same recipe as
+   .duration-label, including the line-height reset the indicator's line-height:0
+   would otherwise collapse.
+   Spacing is a margin here, NOT a `gap` on .team-indicator: a flex gap applies
+   between every child, which is what broke the cluster back when it was three
+   separate <svg>s. Harmless now that it's one glyph, but the margin is still the
+   honest way to space two siblings. */
+.team-label {
+  margin-left: 4px;
+  font-size: 0.8rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* Duration indicator: clock icon + label */
+.duration-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  line-height: 0;
+}
+
+.clock-icon {
+  display: block;
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+  transform: translateY(-1px); /* see .person-icon */
+}
+
+.duration-label {
+  font-size: 0.8rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* Tags */
+/* Same recipe as the level cards' .level-tags: amber mono, pip-separated */
+#project-details .detail-tags{
+  margin-top: 12px;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  opacity: 0.8;
+}
+
+/* Buttons */
+#project-details .project-links{
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Same arcade-button recipe as the continue screen's credit slots */
+#project-details .btn{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  padding: 12px 22px;
+  border-radius: var(--radius-sm);
+
+  text-decoration: none;
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+#project-details .btn-icon{
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--accent); /* docs (and any new link type) sit on amber */
+  transition: color 0.15s ease;
+}
+
+/* Brand color at rest (main-branch palette); neutral dark on hover fill */
+#project-details .btn-itch .btn-icon{ color: #fa5c5c; }
+#project-details .btn-trailer .btn-icon{ color: #B97EE8; }
+#project-details .btn-github .btn-icon{ color: #0FBF3E; }
+
+#project-details .btn:hover{
+  background: var(--accent);
+  color: #0B0908;
+  border-color: var(--accent);
+}
+
+#project-details .btn:hover .btn-icon{
+  color: #0B0908;
+}
+
+/* Arcade arrow glyphs. Two things kept deliberately consistent site-wide:
+   (1) SIZE: a small fixed scale (below) instead of per-label em sizes, so every
+       arrow lands on one of a few intentional sizes rather than dozens.
+   (2) CENTERING: triangle glyphs are drawn low in their em box, so they read below
+       the center of the uppercase label beside them; a translateY re-centers. The
+       needed amount is NOT one value: a baseline-aligned inline glyph (::before
+       cursors), a flex-centered glyph (buttons), and a glyph inline in normal-
+       line-height text each land differently, so the nudge is grouped by context
+       (four vars below, tuned against how each actually reads). Retune per group.
+   Roles: --arrow-ui = inline affordance cursors (▸ ◄ ►); --arrow-prompt = quieter
+   blink prompts (▼) + the thin scroll hint (← →); --arrow-standalone = a lone glyph
+   filling a control (back-to-top ▲). */
+:root{
+  --arrow-ui: 0.9rem;
+  --arrow-prompt: 0.8rem;
+  --arrow-standalone: 1.3rem;
+  --arrow-nudge: -0.16em;          /* default: flex link buttons read centered here */
+  --arrow-nudge-cursor: -0.20em;   /* ::before nav cursors: baseline-aligned, sat low */
+  --arrow-nudge-tight: -0.10em;    /* back-link, prev/next: sat a touch high at default */
+  --arrow-nudge-loose: -0.09em;    /* inline-in-text (▸ enter, ▼ prompts) + standalone ▲ */
+}
+
+.nav-arrow{
+  display: inline-block;
+  line-height: 1;
+  font-size: var(--arrow-ui);
+  transform: translateY(var(--arrow-nudge));
+}
+
+.nav-arrow--prompt{
+  font-size: var(--arrow-prompt);
+  transform: translateY(var(--arrow-nudge-loose));
+}
+
+/* ▸ inline in a card label: reads high at the default nudge */
+.level-enter .nav-arrow{
+  transform: translateY(var(--arrow-nudge-loose));
+}
+
+/* ◄ next to "back to projects": a touch high at the default nudge */
+.back-link .nav-arrow{
+  transform: translateY(var(--arrow-nudge-tight));
+}
+
+.back-to-top .nav-arrow{
+  font-size: var(--arrow-standalone);
+  transform: translateY(var(--arrow-nudge-loose));
+}
+
+/* Thin line-arrows (the scroll hint) already sit centered on the caps: the
+   --arrow-nudge is a correction for triangle glyphs only, so skip it here. */
+.strip-hint .nav-arrow{
+  transform: none;
+}
+
+/* Right rail */
+#project-details .project-rail{
+  position: sticky;
+  top: 96px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Gallery */
+#project-details .gallery-grid{
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+#project-details .gallery-item{
+  display: block;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+
+  border: 1px solid var(--border);
+  background: var(--panel);
+
+  transition:
+    transform 0.12s ease,
+    border-color 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+#project-details .gallery-item:hover{
+  transform: translateY(-2px);
+  border-color: rgba(255,180,84,0.55);
+  box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+}
+
+#project-details .gallery-item img{
+  display: block;
+  width: 100%;
+  height: auto; /* let aspect-ratio win over the width/height CLS-hint attrs */
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+/* Portrait gallery (mobile-game shots, content.galleryAspect: "portrait").
+   Two things change together: the 9:16 ratio, so a phone screenshot isn't
+   cropped down to a center band by the 16:9 default; and a two-up rail grid,
+   because one 9:16 item across the full rail runs ~680px tall and a six-shot
+   gallery would then be a 4000px column. Two-up lands each item near the
+   height of a landscape one. */
+#project-details .gallery-grid.is-portrait{
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#project-details .gallery-grid.is-portrait img{
+  aspect-ratio: 9 / 16;
+}
+
+/* Pixel-art flavor sprite: a small animated sprite the developer made, floated
+   into the body copy as a margin illustration (decorative, not an openable
+   gallery item). Crisp integer scaling, no glow. The credit caption is hidden
+   until the sprite is hovered/focused, so it reserves no vertical space and the
+   figure is only as tall as the sprite itself. */
+#project-details .body-pixelart{
+  float: right;
+  width: clamp(80px, 10vw, 100px);
+  margin: 4px 0 10px 24px;
+  position: relative;
+  /* Sit above the wrapping body text: both are position:relative, and the later
+     <li> box would otherwise paint over the sprite's middle and swallow hover. */
+  z-index: 3;
+  text-align: center;
+  cursor: help;
+}
+
+#project-details .body-pixelart:focus-visible{
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: var(--radius-md);
+}
+
+/* Contain the float inside whichever section/group it's anchored to, so a
+   sprite taller than that copy can't spill over the next section. */
+#project-details .project-section.has-pixelart,
+#project-details .section-group.has-pixelart{
+  display: flow-root;
+}
+
+#project-details .body-pixelart .pixel-art{
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+/* Caption = a tooltip below the sprite: absolutely positioned (out of flow, so
+   no reserved space), revealed on hover/focus. Right-aligned to the sprite so it
+   grows leftward into the text column rather than off the page edge. */
+#project-details .body-pixelart .pixel-art__caption{
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 5;
+
+  width: max-content;
+  max-width: 220px;
+  margin: 0;
+  padding: 8px 11px;
+
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 12px 26px rgba(0,0,0,0.45);
+
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  line-height: 1.6;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  text-align: center;
+
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity 0.14s ease, transform 0.14s ease, visibility 0s linear 0.14s;
+  pointer-events: none;
+}
+
+#project-details .body-pixelart:hover .pixel-art__caption,
+#project-details .body-pixelart:focus .pixel-art__caption,
+#project-details .body-pixelart:focus-within .pixel-art__caption{
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+@media (prefers-reduced-motion: reduce){
+  #project-details .body-pixelart .pixel-art__caption{
+    transition: none;
+    transform: none;
+  }
+}
+
+/* Responsive */
+@media (max-width: 980px){
+  #project-details .project-layout{
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  #project-details .project-rail{
+    position: static;
+  }
+
+  #project-details .gallery-grid{
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Rail is full width here, so portrait items get a third column to keep each
+     one close to the area a landscape item covers at this breakpoint. */
+  #project-details .gallery-grid.is-portrait{
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px){
+  #project-details .gallery-grid{
+    grid-template-columns: 1fr;
+  }
+
+  /* Portrait stays two-up: a single 9:16 column at phone width is ~1000px tall
+     per shot. */
+  #project-details .gallery-grid.is-portrait{
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ============================
+   Prev / next level nav
+============================ */
+#project-details .level-nav{
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(255,180,84,0.12);
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+
+  animation: fadeUp 0.4s ease 0.44s both;
+}
+
+#project-details .level-nav:empty{
+  display: none;
+}
+
+#project-details .level-nav__slot{
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+
+  text-decoration: none;
+  color: var(--text);
+  min-width: 0;
+
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+
+/* Empty placeholder keeps the present link pinned to its correct side.
+   Needs the #project-details prefix to outrank the bordered slot rule above. */
+#project-details span.level-nav__slot{
+  border: none;
+  background: none;
+}
+
+#project-details .level-nav__slot--next{
+  text-align: right;
+  align-items: flex-end;
+}
+
+a.level-nav__slot:hover,
+a.level-nav__slot:focus-visible{
+  outline: none;
+  border-color: rgba(255,180,84,0.55);
+  background: rgba(255,180,84,0.05);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.35), 0 0 22px rgba(255,180,84,0.10);
+}
+
+#project-details .level-nav__dir{
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: 0.66rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  transition: color 0.15s ease, text-shadow 0.15s ease;
+}
+
+/* Still at rest; the arrow nudges toward its destination on hover/focus
+   so the slot reads as an invitation only when the visitor engages it. */
+#project-details .level-nav__arrow{
+  display: inline-block;
+  font-size: var(--arrow-ui); /* one of the shared arrow sizes, see .nav-arrow */
+  transform: translateY(var(--arrow-nudge-tight)); /* optical centering, see .nav-arrow */
+  transition: transform 0.15s ease;
+}
+
+/* Hover/focus: label lights up and the arrow slides toward its level */
+a.level-nav__slot:hover .level-nav__dir,
+a.level-nav__slot:focus-visible .level-nav__dir{
+  text-shadow: 0 0 10px rgba(255,180,84,0.45);
+}
+
+a.level-nav__slot--prev:hover .level-nav__arrow,
+a.level-nav__slot--prev:focus-visible .level-nav__arrow{
+  transform: translate(-4px, var(--arrow-nudge-tight));
+}
+
+a.level-nav__slot--next:hover .level-nav__arrow,
+a.level-nav__slot--next:focus-visible .level-nav__arrow{
+  transform: translate(4px, var(--arrow-nudge-tight));
+}
+
+#project-details .level-nav__title{
+  font-size: 1rem;
+  line-height: 1.25;
+  color: var(--text);
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+@media (max-width: 480px){
+  #project-details .level-nav{
+    gap: 10px;
+  }
+  #project-details .level-nav__slot{
+    padding: 12px 14px;
+  }
+  #project-details .level-nav__title{
+    font-size: 0.9rem;
+  }
+}
+
+/* ============================
+   Dynamic project page helpers
+============================ */
+
+/* When rail is hidden, remove it from layout */
+#project-details .project-rail[style*="display: none"]{
+  display: none !important;
+}
+
+/* When lead paragraph is empty/hidden, remove extra spacing */
+#project-details .project-lead:empty{
+  display: none;
+}
+
+/* When no links are present, hide the links container */
+#project-details .project-links:empty{
+  display: none;
+}

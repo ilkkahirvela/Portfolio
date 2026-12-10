@@ -168,7 +168,7 @@ if (elLinks) {
   const gallery = Array.isArray(project.content?.gallery) ? project.content.gallery : [];
 
   // Award badge: an accolade beside the title (e.g. a competition finalist
-  // medal), absolutely positioned just right of the heading (see styles.css).
+  // medal), absolutely positioned just right of the heading (see css/project.css).
   if (elTitleAward && award?.image) {
     elTitleAward.innerHTML =
       `<img class="award-badge" src="${escapeAttr(award.image)}" alt="${escapeAttr(award.alt || "Award")}" loading="lazy" decoding="async" />`;
@@ -182,7 +182,7 @@ if (elLinks) {
       // Portrait galleries: a phone screenshot dropped into the default 16:9
       // slot crops to a center band, so a project whose shots are all vertical
       // opts in with content.galleryAspect: "portrait". The class flips the
-      // item ratio to 9:16 and the rail to two-up (see styles.css).
+      // item ratio to 9:16 and the rail to two-up (see css/project.css).
       const portrait = project.content?.galleryAspect === "portrait";
       elGallery.classList.toggle("is-portrait", portrait);
       // CLS hint only: the CSS aspect-ratio is what actually sizes the image.

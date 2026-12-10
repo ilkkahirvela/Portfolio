@@ -1,0 +1,473 @@
+/* Level select: toolbar, filter chips, level cards, stamps, team/duration indicators (indicators and stamps are reused on project pages). Load order: see the <link> list in index.html. */
+
+/* ============================
+   Card scroll-in animation
+============================ */
+@keyframes cardFadeIn{
+  from{ opacity: 0; transform: translateY(14px); }
+  to  { opacity: 1; transform: translateY(0); }
+}
+
+.card-animate{
+  opacity: 0;
+}
+
+.card-animate.is-visible{
+  animation: cardFadeIn 0.28s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  /* Opening cascade only, and capped at four steps: --card-index is the card's
+     fixed slot in the strip, not its reveal order, so an uncapped delay made
+     later cards sit blank for the full run-up before they started rising.
+     observeCards() zeroes the index outright for anything revealed after the
+     first batch, so a card you scroll to has no delay at all. */
+  animation-delay: calc(min(var(--card-index, 0), 3) * 40ms);
+}
+
+/* Filter change (CRT channel switch): cards power off to a scanline,
+   the new set powers back on (see rerender() in scripts.js) */
+@keyframes crtOff{
+  0%  { opacity: 1; transform: scaleY(1);    filter: brightness(1); }
+  40% { opacity: 1; transform: scaleY(1.02); filter: brightness(2.2); }
+  100%{ opacity: 0; transform: scaleY(0.02); filter: brightness(3); }
+}
+
+@keyframes crtOn{
+  0%  { opacity: 0; transform: scaleY(0.04); filter: brightness(2.6); }
+  55% { opacity: 1; transform: scaleY(1.01); filter: brightness(1.5); }
+  100%{ opacity: 1; transform: scaleY(1);    filter: brightness(1); }
+}
+
+/* The extra .card-animate raises specificity above the .crt-in entrance rule
+   below, so a filter change that lands mid-entrance powers the current cards
+   cleanly off (and the shorthand resets animation-delay, so they leave together
+   with no stagger pop) instead of hard-cutting to the new set. */
+.level-strip.strip-off .level-card.card-animate{
+  animation: crtOff 0.17s ease-in both;
+  pointer-events: none;
+}
+
+/* The new set powers on as one unit, like a channel switch (and like the
+   continue screen's stage), rather than rippling in card by card */
+.card-animate.crt-in.is-visible{
+  animation-name: crtOn;
+  animation-duration: 0.3s;
+  animation-delay: 0s;
+}
+
+/* Hover tilt drives the transform inline, and a finished entrance (fill: both)
+   would keep overriding it, so the tilt retires the entrance with this class.
+   Lower specificity than the strip-off rule on purpose: a hovered card still
+   powers off with the rest. */
+.card-animate.is-visible.tilt-ready{
+  animation: none;
+  opacity: 1;
+}
+
+/* ============================
+   Empty state
+============================ */
+.empty-state{
+  width: 100%;
+  text-align: center;
+  padding: 3.5rem 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* ============================
+   Projects (Toolbar)
+============================ */
+#projects h2,
+#tech-exp h2,
+#contact h2{
+  border-left: 3px solid var(--accent2);
+  padding-left: 12px;
+}
+
+#projects h2{
+  color: var(--accent2);
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.projects-toolbar{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.project-search{
+  flex: 1 1 240px;
+  background: rgba(255,180,84,0.04);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  outline: none;
+}
+
+.project-search:focus{
+  border-color: rgba(255,180,84,0.65);
+  box-shadow: 0 0 0 3px rgba(255,180,84,0.15);
+}
+
+.tag-filters{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-chip{
+  cursor: pointer;
+  user-select: none;
+
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 5px 9px;
+  border-radius: 2px;
+
+  border: 1px solid rgba(255,180,84,0.25);
+  background: rgba(255,180,84,0.03);
+  color: var(--muted);
+
+  transition: transform 0.12s ease, border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
+}
+
+.filter-chip:hover{
+  transform: translateY(-1px);
+  border-color: rgba(255,180,84,0.55);
+  color: var(--accent);
+}
+
+.filter-chip.active{
+  border-color: rgba(255,180,84,0.65);
+  background: rgba(255,180,84,0.12);
+  color: var(--accent);
+}
+
+.results{
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* ============================
+   Projects (Level Select)
+============================ */
+.level-bleed{
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-top: 1.25rem;
+}
+
+.level-strip{
+  display: flex;
+  gap: 22px;
+  overflow-x: auto;
+  /* No scroll-snap: cards are wide enough that proximity-snapping to center
+     yanked the strip after every gesture. Free scroll plus the drag glide in
+     scripts.js reads better. */
+  overscroll-behavior-x: contain; /* don't chain into the browser back-swipe */
+  /* side padding aligns the first card with the 1100px content column */
+  padding: 16px max(20px, calc(50vw - 550px)) 20px;
+  user-select: none;
+  cursor: grab;
+}
+
+.level-strip:active{ cursor: grabbing; }
+
+/* Native scrollbar hidden: replaced by the custom .strip-scrollbar indicator
+   below, which can fade in/out with the scrollable state (native thumbs can't) */
+.level-strip{ scrollbar-width: none; }
+.level-strip::-webkit-scrollbar{ display: none; }
+
+.strip-scrollbar{
+  /* same side insets as the strip padding, so the track spans the cards */
+  margin: 0 max(20px, calc(50vw - 550px)) 12px;
+  height: 8px;
+  background: rgba(255,180,84,0.08);
+  cursor: pointer;
+  touch-action: none; /* pointer-drag scrubbing, not page panning */
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.strip-scrollbar i{
+  display: block;
+  height: 100%;
+  background: rgba(255,180,84,0.3);
+  transition: background 0.15s ease;
+}
+
+.strip-scrollbar:hover i{
+  background: rgba(255,180,84,0.55);
+}
+
+.strip-scrollbar.hidden,
+.strip-hint.hidden{
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* hidden = sunk below its resting spot, so it rises in and sinks away */
+.strip-scrollbar.hidden,
+.strip-hint.hidden{
+  transform: translateY(7px);
+}
+
+.strip-hint{
+  margin: 2px 0 0;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.16em;
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.2, 0.8, 0.3, 1);
+  text-transform: uppercase;
+  color: var(--muted);
+  /* Still dimmer than other labels, but readable: 0.7 measured 3.6:1 at this
+     size, 0.88 clears the 4.5:1 minimum for small text */
+  opacity: 0.88;
+}
+
+/* Level card */
+.level-card{
+  flex: 0 0 340px;
+  display: flex;
+  flex-direction: column;
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+
+  text-decoration: none;
+  color: inherit;
+  -webkit-user-drag: none;
+
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  will-change: transform;
+}
+
+.level-card:hover{
+  transform: translateY(-5px);
+  border-color: rgba(255,180,84,0.55);
+  box-shadow: 0 9px 26px rgba(0,0,0,0.5), 0 0 20px rgba(255,180,84,0.09);
+}
+
+.level-card:focus-visible{
+  outline: none;
+  transform: translateY(-5px);
+  border-color: rgba(255,180,84,0.8);
+  box-shadow: 0 14px 44px rgba(0,0,0,0.5), 0 0 0 3px rgba(255,180,84,0.2);
+}
+
+.level-card.featured{
+  border-color: rgba(255,180,84,0.4);
+}
+
+/* Art */
+.level-art{
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  border-bottom: 1px solid rgba(255,180,84,0.12);
+  background: #0A0806;
+}
+
+/* Award badge pinned to the preview corner (e.g. a competition finalist medal).
+   Sits above the art and stays put while the art scales on hover. */
+.level-award{
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  width: 68px;
+  height: auto;
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 5px rgba(0,0,0,0.75));
+}
+
+.level-art-img{
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  transition: transform 0.45s ease;
+}
+
+.level-card:hover .level-art-img{
+  transform: scale(1.04);
+}
+
+/* No-image animated gradient */
+@keyframes gradientDrift{
+  0%  { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100%{ background-position: 0% 50%; }
+}
+
+.level-art-img.no-image{
+  background-image: linear-gradient(
+    135deg,
+    #141009 0%,
+    #1A140C 25%,
+    #221A10 50%,
+    #120D08 75%,
+    #141009 100%
+  );
+  background-size: 400% 400%;
+  animation: gradientDrift 10s ease infinite;
+}
+
+/* Stamps */
+@keyframes stampBlink{
+  0%, 55%{ opacity: 1; }
+  56%, 100%{ opacity: 0.3; }
+}
+
+.level-stamps{
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.stamp{
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-sm);
+  transform: rotate(-3deg);
+}
+
+/* Card-only, so the stamp keeps pace with .level-num beside it. The bare .stamp
+   size still governs the project page's briefing eyebrow. */
+.level-stamps .stamp{
+  font-size: 0.62rem;
+}
+
+.stamp-clear{ color: var(--green); }
+.stamp-feat{ color: var(--accent); background: rgba(255,180,84,0.08); }
+.stamp-dev{
+  color: var(--accent);
+  animation: stampBlink 2.2s steps(1) infinite;
+}
+
+.wip-notice {
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* Meta */
+.level-meta{
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 14px 16px 16px;
+  font-family: var(--mono);
+}
+
+/* Fixed height, same trick as .team-indicator / .duration-indicator: the stamp's
+   padded, bordered box is taller than the label's line box, so an auto-height row
+   padded the space under the label and the title looked further from the topline
+   above it than from its own description below. 17px is the label's own line box,
+   so the row measures as text and the taller stamp overflows it symmetrically.
+   Measured ink-to-ink on the card: 23px above the title / 20px below became
+   20 / 20. Re-measure this if .level-num's size ever changes again. */
+.level-topline{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 17px;
+}
+
+/* Nudged up from 0.62rem: the year rides in this label, and at 0.22em tracking
+   four digits at ~10px were the hardest thing on the card to read. One step
+   only, since the topline is chrome and the title below it stays the loudest. */
+.level-num{
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.level-title{
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.level-desc{
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--text);
+  opacity: 0.9;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.level-foot{
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.level-indicators{
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.level-tags{
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  opacity: 0.8;
+}
+
+.level-enter{
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.level-card:hover .level-enter,
+.level-card:focus-visible .level-enter{
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Shared meta separators (also used on the project page) */
+.meta-sep{
+  color: var(--muted);
+  opacity: 0.35;
+  user-select: none;
+}
+
+.year{
+  color: var(--muted);
+  font-size: 0.9rem;
+}

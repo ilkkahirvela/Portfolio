@@ -1,0 +1,227 @@
+/* Gallery lightbox (project pages). Load order: see the <link> list in index.html. */
+
+/* ============================
+   Lightbox
+============================ */
+
+.lightbox{
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 24px;
+  overflow: hidden;
+  background: rgba(0,0,0,0.75);
+
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+.lightbox.is-open{
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Image frame */
+.lightbox__frame{
+  position: relative;
+  width: fit-content;
+  max-width: min(1100px, 100%);
+  max-height: 100%;
+
+  border-radius: var(--radius-md);
+  overflow: hidden;
+
+  border: 1px solid rgba(255,180,84,0.22);
+  background: transparent;
+
+  display: grid;
+  place-items: center;
+
+  transform: scale(0.98);
+  transition: transform 0.14s ease-out;
+}
+
+.lightbox.is-open .lightbox__frame{
+  transform: scale(1);
+}
+
+.lightbox__img{
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(1100px, calc(100vw - 48px));
+  max-height: calc(100vh - 48px);
+  object-fit: contain;
+  transition: opacity 0.12s ease;
+}
+
+/* display:block above would defeat the hidden attribute */
+.lightbox__img[hidden]{
+  display: none;
+}
+
+/* Close */
+.lightbox__close{
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 2;
+
+  width: 36px;
+  height: 36px;
+
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: rgba(11,9,8,0.7);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+
+  color: var(--accent);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+
+  opacity: 0;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease, opacity 0.22s ease;
+}
+
+.lightbox__close:hover{
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0B0908;
+  transform: scale(1.08);
+}
+
+/* Navigation */
+.lightbox__nav{
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+
+  width: 44px;
+  height: 44px;
+
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: rgba(11,9,8,0.65);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+
+  color: var(--accent);
+  cursor: pointer;
+
+  opacity: 0;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease, opacity 0.22s ease;
+}
+
+.lightbox__nav:hover{
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0B0908;
+}
+
+/* Pinned to the viewport overlay (not the image frame) so their position
+   stays constant regardless of image dimensions */
+.lightbox__nav--prev{ left: max(12px, env(safe-area-inset-left)); }
+.lightbox__nav--next{ right: max(12px, env(safe-area-inset-right)); }
+
+.lightbox__nav.is-hidden{
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+/* Arrow: triangle glyphs, matching the site-wide arrow system (see .nav-arrow) */
+.lightbox__nav::before{
+  position: absolute;
+  top: 50%;
+  left: 50%;
+
+  line-height: 1;
+  font-size: var(--arrow-standalone);
+  /* ◄ ► sit centered in their em box: unlike ▲/▼, no optical nudge needed */
+  transform: translate(-50%, -50%);
+}
+
+.lightbox__nav--prev::before{
+  content: "◄";
+}
+
+.lightbox__nav--next::before{
+  content: "►";
+}
+
+.lightbox__nav:active{
+  transform: translateY(-50%) scale(0.92);
+}
+
+/* Counter */
+.lightbox__counter{
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+
+  background: rgba(11,9,8,0.6);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  pointer-events: none;
+  white-space: nowrap;
+
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.lightbox__counter:empty{
+  display: none;
+}
+
+/* Reveal controls via JS class or keyboard focus */
+.lightbox:has(:focus-visible) .lightbox__close,
+.lightbox:has(:focus-visible) .lightbox__nav,
+.lightbox:has(:focus-visible) .lightbox__counter,
+.lightbox.controls-visible .lightbox__close,
+.lightbox.controls-visible .lightbox__nav,
+.lightbox.controls-visible .lightbox__counter{
+  opacity: 1;
+}
+
+/* Touch devices: hide arrows entirely, always show close */
+@media (hover: none){
+  .lightbox__nav{
+    display: none;
+  }
+  .lightbox__close{
+    opacity: 1;
+  }
+}
+
+/* Scroll lock */
+body.lb-lock{
+  overflow: hidden;
+}
+
+/* Lightbox responsive */
+@media (max-width: 720px){
+  .lightbox{
+    padding: 10px;
+  }
+}
