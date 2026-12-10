@@ -542,14 +542,10 @@ function buildTeamIndicator(teamSize) {
   if (teamSize === 1) {
     return `<span class="team-indicator team-indicator--solo" title="Solo project">${icon()}<span class="team-label">solo</span></span>`;
   }
-  // One glyph, not three overlapping <svg>s in opacity-carrying spans. Visually
-  // identical to that old stack (verified by pixel diff: max channel delta 5/255,
-  // i.e. antialiasing only): same three equal-sized figures, same 1/0.45/0.15
-  // fade, same overlap, but the offsets now live in the viewBox instead of a
-  // margin-left:-4px that any flex change could cancel.
-  // Geometry: the old icons were 11x13px boxes on a `0 0 10 12` viewBox, so
-  // preserveAspectRatio scaled them by 13/12; a -4px margin on an 11px box put
-  // the figures 7px apart, which is 7 / (13/12) = 6.4615 viewBox units.
+  // One glyph with the three figures (fading 1 / 0.45 / 0.15) placed inside its
+  // viewBox, so no flex or margin change elsewhere can pull them apart.
+  // Spacing: each figure is drawn at 13/12 scale (an 11x13px box on a 10x12
+  // viewBox) and sits 7px from the next, which is 7 / (13/12) = 6.4615 units.
   const person = `<circle cx="5" cy="3.5" r="2.8"/><path d="M0.5 12 C0.5 8.5 9.5 8.5 9.5 12 Z"/>`;
   const group =
     `<svg class="person-icon person-icon--group" viewBox="0 0 22.9231 12" fill="currentColor" aria-hidden="true">` +

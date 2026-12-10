@@ -1,8 +1,5 @@
 /* Small-screen overrides for the home screens and the header (the header part applies to project pages too). Load order: see the <link> list in index.html. */
 
-/* ============================
-   Responsive (main page)
-============================ */
 @media (max-width: 640px){
   .level-card{
     flex-basis: 300px;

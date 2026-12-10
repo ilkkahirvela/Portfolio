@@ -229,8 +229,8 @@
   transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.2, 0.8, 0.3, 1);
   text-transform: uppercase;
   color: var(--muted);
-  /* Still dimmer than other labels, but readable: 0.7 measured 3.6:1 at this
-     size, 0.88 clears the 4.5:1 minimum for small text */
+  /* Dimmer than the other labels but still readable: 0.88 keeps this small
+     text above 4.5:1 contrast */
   opacity: 0.88;
 }
 
@@ -375,13 +375,12 @@
   font-family: var(--mono);
 }
 
-/* Fixed height, same trick as .team-indicator / .duration-indicator: the stamp's
-   padded, bordered box is taller than the label's line box, so an auto-height row
-   padded the space under the label and the title looked further from the topline
-   above it than from its own description below. 17px is the label's own line box,
-   so the row measures as text and the taller stamp overflows it symmetrically.
-   Measured ink-to-ink on the card: 23px above the title / 20px below became
-   20 / 20. Re-measure this if .level-num's size ever changes again. */
+/* Fixed height, same trick as .team-indicator / .duration-indicator: the
+   stamp's padded box is taller than the label's line box, and an auto-height
+   row would push the title further from this row than from its own
+   description. 17px is the label's own line box, so the row measures as text
+   and the taller stamp overflows it evenly. Re-check the title's spacing if
+   .level-num's size changes. */
 .level-topline{
   display: flex;
   align-items: center;
@@ -390,9 +389,9 @@
   height: 17px;
 }
 
-/* Nudged up from 0.62rem: the year rides in this label, and at 0.22em tracking
-   four digits at ~10px were the hardest thing on the card to read. One step
-   only, since the topline is chrome and the title below it stays the loudest. */
+/* A step bigger than the other small labels: the year rides here, and four
+   digits at 0.22em tracking need the room. Only one step, since the topline
+   is chrome and the title below it stays the loudest. */
 .level-num{
   font-size: 0.68rem;
   letter-spacing: 0.22em;

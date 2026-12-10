@@ -164,8 +164,7 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
 
   // LEVEL SCOUT: deliberately inspect three different levels. A card only
   // counts once the pointer has lingered on it (or it gains keyboard focus), so
-  // a quick mouse sweep across the strip no longer racks it up instantly right
-  // after LEFT THE TITLE SCREEN.
+  // a quick sweep across the strip doesn't earn it by accident.
   const scouted = new Set();
   function scoutCard(card) {
     scouted.add(card.href);

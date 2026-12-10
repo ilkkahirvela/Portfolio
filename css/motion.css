@@ -1,8 +1,5 @@
 /* Reduced-motion overrides. Keep this file after the others. Load order: see the <link> list in index.html. */
 
-/* ============================
-   Reduced motion
-============================ */
 @media (prefers-reduced-motion: reduce){
   *, *::before, *::after{
     animation-duration: 0.01ms !important;

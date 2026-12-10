@@ -1,9 +1,5 @@
 /* Gallery lightbox (project pages). Load order: see the <link> list in index.html. */
 
-/* ============================
-   Lightbox
-============================ */
-
 .lightbox{
   position: fixed;
   inset: 0;

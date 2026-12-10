@@ -1,9 +1,5 @@
 /* Title screen (index.html #about). Load order: see the <link> list in index.html. */
 
-/* ============================
-   About
-============================ */
-
 #about{
   position: relative;
   /* Full-viewport title screen (minus fixed header + HUD bar),

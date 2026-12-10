@@ -1,8 +1,5 @@
 /* Continue screen and contact buttons (index.html #contact). Load order: see the <link> list in index.html. */
 
-/* ============================
-   Contact
-============================ */
 #contact h2{
   color: var(--accent2);
   font-size: 2rem;
@@ -67,7 +64,8 @@
 }
 
 /* #contact prefix on the text rules below: outranks the `#contact p` text
-   color, which was muting the amber (same trap as #about p vs .press-start) */
+   color, which would otherwise mute the amber (same trap as #about p vs
+   .press-start) */
 #contact .continue-eyebrow{
   margin: 0 0 10px;
   font-family: var(--mono);

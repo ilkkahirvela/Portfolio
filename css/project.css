@@ -291,12 +291,10 @@ body:has(#about) main{
   flex-shrink: 0;
 }
 
-/* Meta indicators share one alignment basis. Both boxes are the same fixed
-   height, so both labels centre inside them identically and every text in the
-   row lands on one baseline no matter how tall the icon beside it is. The icons
-   are then centred in that same box, and an icon is the ONLY thing that should
-   ever be nudged vertically here, never the text, or the labels drift apart
-   again (which is exactly what a -1px lift on .team-indicator used to cause). */
+/* Meta indicators share one alignment basis: both boxes are the same fixed
+   height, so every label in the row lands on one baseline whatever the icon
+   beside it. Only icons may be nudged vertically here, never the text, or the
+   labels drift apart. */
 .team-indicator,
 .duration-indicator {
   height: 13px;
@@ -313,11 +311,9 @@ body:has(#about) main{
   color: var(--muted);
 }
 
-/* Optical lift: geometric centring leaves the icon reading low, because the
-   label's line box reserves descender space below the baseline and so pushes its
-   visible glyphs up inside it. Measured against the row's ink (digits and
-   x-height letters span rows 4-12, centre 8), -1px lands the clock dead on and
-   the taller person glyph within half a pixel; -1.5px overshot it high. */
+/* Optical lift: geometric centring leaves the icon reading low (the label's
+   line box reserves descender space, which pushes its glyphs up), so -1px
+   lines the icon up with the row's text. */
 .person-icon {
   display: block;
   width: 11px;
@@ -326,20 +322,16 @@ body:has(#about) main{
   transform: translateY(-1px);
 }
 
-/* The team cluster is a single glyph whose three figures are positioned inside
-   its viewBox, so it only needs a width override. 25px is the exact footprint of
-   the old three-<svg> stack (three 11px boxes, the last two pulled back 4px). */
+/* The team cluster is one glyph with its three figures inside the viewBox, so
+   it only needs a width: 25px fits three 11px figures overlapping by 4px. */
 .person-icon--group {
   width: 25px;
 }
 
-/* Label beside the silhouettes ("Solo" / "6 people"). Same recipe as
-   .duration-label, including the line-height reset the indicator's line-height:0
-   would otherwise collapse.
-   Spacing is a margin here, NOT a `gap` on .team-indicator: a flex gap applies
-   between every child, which is what broke the cluster back when it was three
-   separate <svg>s. Harmless now that it's one glyph, but the margin is still the
-   honest way to space two siblings. */
+/* Label beside the silhouettes ("solo" / "6 people"). Same recipe as
+   .duration-label, including the line-height reset that the indicator's
+   line-height: 0 would otherwise collapse. Spaced with a margin rather than a
+   gap on .team-indicator, so the space sits only between icon and label. */
 .team-label {
   margin-left: 4px;
   font-size: 0.8rem;

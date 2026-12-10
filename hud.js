@@ -1,13 +1,13 @@
 // ============================
 // Game chrome layer
 // Boot sequence, HUD bar, scanlines, achievement toasts.
-// Exposes window.HUD = { toast, addScore, achieve } for later patches.
+// Exposes window.HUD = { toast, addScore, achieve, loading, relabel }.
 // ============================
 (() => {
   const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const isHome = !!document.getElementById("about");
 
-  // ---- inject chrome DOM ----
+  // Chrome DOM: scanlines, HUD bar, toast stack
   document.body.classList.add("has-chrome");
 
   const scanlines = document.createElement("div");
@@ -29,7 +29,7 @@
 
   document.body.append(scanlines, bar, toasts);
 
-  // ---- score + toasts (persisted across visits) ----
+  // Score and toasts (the score persists across visits)
   const stored = (() => {
     try { return JSON.parse(localStorage.getItem("ih-hud")) || null; }
     catch { return null; }
@@ -128,7 +128,7 @@
 
   window.HUD = { toast, addScore, achieve, loading, relabel: (id, text) => relabel(id, text) };
 
-  // ---- scroll progress + scroll achievements ----
+  // Scroll progress and scroll achievements
   const xpFill = bar.querySelector(".hud-xp i");
   const pctEl = bar.querySelector(".hud-pct");
 
@@ -145,14 +145,11 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  // ---- section tracking: label + one-shot banners ----
-  // The active section is picked deterministically from scroll position: the
-  // last section whose top has crossed a reference line near the top of the
-  // viewport. This replaces IntersectionObserver, whose "last intersecting entry
-  // wins" behaviour was screen-height dependent: on a tall monitor, landing on
-  // #projects (a short section) left the taller #tech-exp past its threshold too,
-  // so STAT SHEET overwrote LEVEL SELECT. A single scroll-driven choice is
-  // consistent on every screen size.
+  // Section tracking: HUD label and one-shot banners
+  // The active section is the last one whose top has crossed a reference line
+  // near the top of the viewport. Picking it from scroll position (rather than
+  // IntersectionObserver, where several sections can intersect at once on a
+  // tall screen) gives the same answer on every screen size.
   const LABELS = {
     "about": "TITLE SCREEN",
     "projects": "LEVEL SELECT",
@@ -228,7 +225,7 @@
     window.addEventListener("load", () => requestAnimationFrame(updateSection));
   }
 
-  // ---- konami code ----
+  // Konami code
   {
     const SEQ = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown",
                  "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
@@ -245,7 +242,7 @@
     });
   }
 
-  // ---- boot sequence (once per session, skipped under reduced motion) ----
+  // Boot sequence: once per session, skipped under reduced motion
   if (REDUCED || sessionStorage.getItem("ih-booted")) return;
   sessionStorage.setItem("ih-booted", "1");
 
