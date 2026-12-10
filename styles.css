@@ -850,6 +850,11 @@ section{
   color: var(--muted);
 }
 
+/* Wrap only between legend items, never inside one ("LVL / 1 · Basics") */
+.stat-legend span{
+  white-space: nowrap;
+}
+
 .charsheet{
   display: grid;
   grid-template-columns: 300px 1fr;
