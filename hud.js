@@ -61,18 +61,33 @@
     })(t0);
   }
 
+  // On phones toasts play inside the HUD bar (chrome.css), which has room for
+  // one at a time, so they queue there; wider screens stack them in the corner.
+  const barToasts = window.matchMedia("(max-width: 640px)");
+  let toastQueue = Promise.resolve();
+
+  function showToast(name, pts, hold) {
+    return new Promise(done => {
+      const el = document.createElement("div");
+      el.className = "hud-toast";
+      const label = document.createElement("b");
+      label.textContent = "★ achievement unlocked";
+      const text = document.createElement("span");
+      text.textContent = pts ? `${name} · +${pts}` : name;
+      el.append(label, text);
+      toasts.appendChild(el);
+      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("show")));
+      setTimeout(() => el.classList.remove("show"), hold);
+      setTimeout(() => { el.remove(); done(); }, hold + 500);
+    });
+  }
+
   function toast(name, pts = 0) {
-    const el = document.createElement("div");
-    el.className = "hud-toast";
-    const label = document.createElement("b");
-    label.textContent = "★ achievement unlocked";
-    const text = document.createElement("span");
-    text.textContent = pts ? `${name} · +${pts}` : name;
-    el.append(label, text);
-    toasts.appendChild(el);
-    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("show")));
-    setTimeout(() => el.classList.remove("show"), 2900);
-    setTimeout(() => el.remove(), 3400);
+    if (barToasts.matches) {
+      toastQueue = toastQueue.then(() => showToast(name, pts, 2400));
+    } else {
+      showToast(name, pts, 2900);
+    }
     if (pts) addScore(pts);
   }
 

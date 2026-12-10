@@ -127,6 +127,49 @@ body.has-chrome{
   color: var(--text);
 }
 
+/* Phones: a floating toast covers whatever is under it (a card title, the
+   stat sheet), and there's no free margin to park it in. So the achievement
+   plays inside the HUD bar instead: it slides up over the bar, at the bar's
+   size, and covers no page content. One slot, so hud.js queues them. */
+@media (max-width: 640px){
+  .hud-toasts{
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 42px; /* the HUD bar's height */
+    display: block;
+    overflow: hidden;
+  }
+
+  .hud-toast{
+    position: absolute;
+    inset: 0;
+    justify-content: center;
+    gap: 1px;
+    padding: 0 14px;
+    border: 0;
+    border-top: 1px solid var(--accent);
+    border-left: 3px solid var(--accent);
+    background: #100E0B; /* opaque: the score underneath shouldn't ghost through */
+    transform: translateY(100%);
+  }
+
+  .hud-toast.show{
+    transform: translateY(0);
+  }
+
+  .hud-toast b{
+    font-size: 0.56rem;
+  }
+
+  .hud-toast span{
+    font-size: 0.72rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
 /* Boot sequence overlay */
 #chromeBoot{
   position: fixed;
