@@ -302,6 +302,7 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
       const chip = document.createElement("button");
       chip.type = "button";
       chip.className = "filter-chip" + (tag === activeTag ? " active" : "");
+      chip.setAttribute("aria-pressed", String(tag === activeTag));
       chip.textContent = tag;
 
       chip.addEventListener("click", () => {
@@ -439,6 +440,12 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
     const href = getProjectHref(p);
     card.href = href;
 
+    // Name the link by its title and describe it with the copy and meta,
+    // so a screen reader doesn't read the whole card as one long link name
+    const cardId = `card-${String(p.id ?? index).replace(/[^\w-]/g, "")}`;
+    card.setAttribute("aria-labelledby", `${cardId}-title`);
+    card.setAttribute("aria-describedby", `${cardId}-desc ${cardId}-foot`);
+
     if (href === "#") {
       card.addEventListener("click", (e) => e.preventDefault());
       card.setAttribute("aria-disabled", "true");
@@ -484,9 +491,9 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
           <span class="level-num">World ${world}${yearHtml}</span>
           <span class="level-stamps">${stamps}</span>
         </div>
-        <h3 class="level-title">${escapeHtml(p.title ?? "Untitled")}</h3>
-        <p class="level-desc">${escapeHtml(p.description ?? "")}</p>
-        <div class="level-foot">
+        <h3 class="level-title" id="${cardId}-title">${escapeHtml(p.title ?? "Untitled")}</h3>
+        <p class="level-desc" id="${cardId}-desc">${escapeHtml(p.description ?? "")}</p>
+        <div class="level-foot" id="${cardId}-foot">
           <span class="level-indicators">${indicatorsHtml}</span>
           <span class="level-tags">${tagsHtml}</span>
         </div>
@@ -600,6 +607,8 @@ function scrambleText(el) {
   }
   const original = el._scrambleOriginal;
   el.textContent = original; // reset before restarting
+  // Screen readers get the real text while the visible text is noise
+  el.setAttribute("aria-label", original);
 
   const duration = 900;
   const frameMs = 33;
@@ -618,6 +627,7 @@ function scrambleText(el) {
     el.textContent = out;
     if (++frame > totalFrames) {
       el.textContent = original;
+      el.removeAttribute("aria-label");
       clearInterval(id);
       el._scrambleId = null;
     }
@@ -1064,6 +1074,16 @@ const onScrollFrame = (() => {
   const trigger = wrap.querySelector(".email-trigger");
   const copyBtn = document.getElementById("emailCopyBtn");
   const EMAIL = "hirvela.ilkka@gmail.com";
+
+  // The popover shows on hover, on focus inside the wrap, or with .is-open
+  // (touch). Keep aria-expanded telling the truth about which of those holds.
+  const syncExpanded = () => {
+    const open = wrap.matches(":hover, :focus-within") || wrap.classList.contains("is-open");
+    trigger?.setAttribute("aria-expanded", String(open));
+  };
+  ["mouseenter", "mouseleave", "focusin"].forEach(t => wrap.addEventListener(t, syncExpanded));
+  // focusout fires before focus lands on the next element, so check after it moves
+  wrap.addEventListener("focusout", () => setTimeout(syncExpanded));
 
   // On touch devices (no hover), tap trigger to open, tap outside to close
   if (window.matchMedia("(pointer: coarse)").matches) {
