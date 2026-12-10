@@ -363,7 +363,7 @@ body:has(#about) main{
 }
 
 /* Tags */
-/* Same recipe as the level cards' .level-tags: amber mono, pip-separated */
+/* Tag line under the project title: amber mono caps, pip-separated */
 #project-details .detail-tags{
   margin-top: 12px;
   font-family: var(--mono);

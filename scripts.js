@@ -46,6 +46,10 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
   });
   const tags = ["All", ...FILTERS.map(f => f.label)];
 
+  // Tags that are programming languages: a card puts its language last in the
+  // foot (declared up here because the initial render() below builds cards)
+  const LANGUAGES = new Set(["C#", "C++", "C", "Python", "JavaScript", "TypeScript", "Lua", "GDScript", "Java", "Rust", "Go"]);
+
   let activeTag = "All";
   let searchTerm = "";
 
@@ -473,9 +477,13 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
       statusStamp,
     ].filter(Boolean).join("");
 
-    const tagsHtml = Array.isArray(p.tags)
-      ? p.tags.map(t => escapeHtml(String(t))).join(" · ")
-      : "";
+    // The card shows two tags in a fixed order, "<engine or library> · <language>",
+    // so the language always sits rightmost; search, filters and the project
+    // page use every tag.
+    const allTags = Array.isArray(p.tags) ? p.tags.map(String) : [];
+    const language = allTags.find(t => LANGUAGES.has(t));
+    const other = allTags.find(t => !LANGUAGES.has(t));
+    const tagsHtml = [other, language].filter(Boolean).map(escapeHtml).join(" · ");
 
     const metaParts = [
       buildTeamIndicator(p.team ?? null),

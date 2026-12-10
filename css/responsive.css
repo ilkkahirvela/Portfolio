@@ -1,8 +1,11 @@
 /* Small-screen overrides for the home screens and the header (the header part applies to project pages too). Load order: see the <link> list in index.html. */
 
 @media (max-width: 640px){
+  /* 330px fits a team project's one-row foot (team, duration, tags); on
+     narrower phones it falls back to 300px and the tags wrap under. Either
+     way the next card still peeks in to show the strip scrolls. */
   .level-card{
-    flex-basis: 300px;
+    flex-basis: min(330px, calc(100vw - 60px));
   }
 
   .projects-toolbar{
