@@ -26,7 +26,7 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
 
   const allProjects = sortedProjects(PROJECTS);
 
-  // stable WORLD numbering — follows the sorted order, unaffected by filtering
+  // stable WORLD numbering: follows the sorted order, unaffected by filtering
   allProjects.forEach((p, i) => { p._world = i; });
 
   // tags from data
@@ -37,13 +37,13 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
   let activeTag = "All";
   let searchTerm = "";
 
-  // declared before the initial render() below — render() reads crtEntrance
+  // declared before the initial render() below: render() reads crtEntrance
   // and calls observeArt(), which uses artObserver
   let offTimer = 0;
   let crtEntrance = false;
   let artObserver;
 
-  // custom strip scrollbar + hint — fade out together when there's nothing to
+  // custom strip scrollbar + hint: fade out together when there's nothing to
   // browse (declared before the initial render(), which calls updateStripChrome)
   const stripBar = document.getElementById("stripScrollbar");
   const stripThumb = document.getElementById("stripThumb");
@@ -150,20 +150,20 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
     });
   }
 
-  // LEVEL SCOUT — deliberately inspect three different levels. A card only
+  // LEVEL SCOUT: deliberately inspect three different levels. A card only
   // counts once the pointer has lingered on it (or it gains keyboard focus), so
   // a quick mouse sweep across the strip no longer racks it up instantly right
   // after LEFT THE TITLE SCREEN.
   const scouted = new Set();
   function scoutCard(card) {
     scouted.add(card.href);
-    if (scouted.size >= 3) window.HUD?.achieve?.("scout", "LEVEL SCOUT — browsed the worlds", 150);
+    if (scouted.size >= 3) window.HUD?.achieve?.("scout", "LEVEL SCOUT: browsed the worlds", 150);
   }
   let dwellCard = null;
   let dwellTimer;
   grid.addEventListener("mouseover", (e) => {
     const card = e.target.closest?.(".level-card");
-    if (!card || card === dwellCard) return; // moving within the same card — keep the timer running
+    if (!card || card === dwellCard) return; // moving within the same card: keep the timer running
     dwellCard = card;
     clearTimeout(dwellTimer);
     dwellTimer = setTimeout(() => scoutCard(card), 600);
@@ -182,7 +182,7 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
 
   // Arrow keys browse the level strip once focus is inside it; Home/End jump to
   // the ends; Enter opens (native anchor behavior). Focus must already be on a
-  // card — Tab into the strip (a single tab stop, see roving tabindex below).
+  // card: Tab into the strip (a single tab stop, see roving tabindex below).
   const STRIP_KEYS = ["ArrowRight", "ArrowLeft", "Home", "End"];
   grid.addEventListener("keydown", (e) => {
     if (!STRIP_KEYS.includes(e.key)) return;
@@ -295,7 +295,7 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
       chip.addEventListener("click", () => {
         if (tag === activeTag) return; // no-op re-click; don't replay the switch
         activeTag = tag;
-        if (tag !== "All") window.HUD?.achieve?.("curator", "CURATOR — filtered the archive", 50);
+        if (tag !== "All") window.HUD?.achieve?.("curator", "CURATOR: filtered the archive", 50);
         renderFilterChips();
         rerender();
       });
@@ -306,7 +306,7 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
 
   // CRT channel switch on filter/search changes: power the current cards off
   // to a scanline, then render the new set with a power-on entrance. The
-  // crt-in class lives on the cards themselves and is never removed — removing
+  // crt-in class lives on the cards themselves and is never removed: removing
   // it (or any animation-name swap) would restart the entrance animation.
   function rerender() {
     // A new set starts from its first card, whatever the old one was scrolled to
@@ -317,7 +317,7 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
     };
     if (REDUCED_MOTION) { swap(); return; }
     grid.classList.add("strip-off");
-    // If an off→on cycle is already scheduled, let it fire — render() reads the
+    // If an off→on cycle is already scheduled, let it fire: render() reads the
     // live activeTag/searchTerm, so it renders the latest selection. Restarting
     // the timer on every click would keep the strip dark for as long as you keep
     // filtering, which is what made rapid switching feel clunky.
@@ -438,7 +438,7 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
     const world = String((p._world ?? index) + 1).padStart(2, "0");
     const yearHtml = p.year != null ? ` · ${escapeHtml(String(p.year))}` : "";
 
-    // Optional award badge, pinned to the preview's corner (decorative here —
+    // Optional award badge, pinned to the preview's corner (decorative here:
     // the project page carries the labelled version).
     const awardImg = p.content?.award?.image;
     const awardHtml = awardImg
@@ -482,7 +482,7 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
       </div>
     `;
 
-    // Motion preview — swap art to the gameplay loop on hover (lazy-loads once)
+    // Motion preview: swap art to the gameplay loop on hover (lazy-loads once)
     if (p.preview && !REDUCED_MOTION) {
       const art = card.querySelector(".level-art-img");
       card.addEventListener("mouseenter", () => {
@@ -506,7 +506,7 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
   }
 })();
 
-// Hero canvas — drifting starfield
+// Hero canvas: drifting starfield
 (() => {
   const canvas = document.getElementById('heroCanvas');
   if (!canvas) return;
@@ -528,7 +528,7 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     // Setting canvas.width clears it. The animation loop repaints every frame,
-    // but the reduced-motion path draws only once — so redraw here or the
+    // but the reduced-motion path draws only once, so redraw here or the
     // starfield stays blank after a resize.
     if (REDUCED_MOTION) draw(0);
   }
@@ -713,7 +713,7 @@ window.addEventListener("pageshow", e => {
   // bfcache restore can resurrect a mid-navigation loading wipe
   document.querySelectorAll(".load-wipe").forEach(el => el.remove());
   if (e.persisted) {
-    // bfcache restore: CSS animations have already played — force-restart them
+    // bfcache restore: CSS animations have already played, so force-restart them
     const animated = document.querySelectorAll(
       "#about, #projects, #tech-exp, #contact," +
       "#project-details .back-link, #project-details .project-header," +
@@ -787,7 +787,7 @@ document.addEventListener("click", e => {
   sections.forEach(s => obs.observe(s));
 })();
 
-// Shared scroll/resize dispatcher — coalesces every subscriber into a single
+// Shared scroll/resize dispatcher: coalesces every subscriber into a single
 // rAF-gated callback per frame, so fast scrolling can't fire multiple layout
 // reads (getBoundingClientRect, offset reads) back-to-back on the main thread.
 const onScrollFrame = (() => {
@@ -807,7 +807,7 @@ const onScrollFrame = (() => {
   return (fn) => { subs.add(fn); fn(); }; // run once on register for initial state
 })();
 
-// Header scroll effect — on home the title screen owns the top, so the
+// Header scroll effect: on home the title screen owns the top, so the
 // header stays hidden until the visitor scrolls past most of the hero
 (() => {
   const header = document.querySelector("header");
@@ -956,7 +956,7 @@ const onScrollFrame = (() => {
     } else {
       index = newIndex;
       setImage(index);
-      window.HUD?.achieve?.("intel", "INTEL GATHERED — opened the gallery", 50);
+      window.HUD?.achieve?.("intel", "INTEL GATHERED: opened the gallery", 50);
       lightbox.classList.add("is-open");
       lightbox.setAttribute("aria-hidden", "false");
       document.body.classList.add("lb-lock");
@@ -1081,7 +1081,7 @@ const onScrollFrame = (() => {
   });
 })();
 
-// Space to start — title screen affordance (only while at the top)
+// Space to start: title screen affordance (only while at the top)
 (() => {
   const projects = document.getElementById("projects");
   if (!projects) return;
@@ -1093,7 +1093,7 @@ const onScrollFrame = (() => {
   });
 })();
 
-// Stat sheet — cells fill when the card scrolls into view
+// Stat sheet: cells fill when the card scrolls into view
 (() => {
   const card = document.getElementById("statCard");
   if (!card) return;
@@ -1265,14 +1265,14 @@ const onScrollFrame = (() => {
   }, { threshold: 0.3 }).observe(screen);
 })();
 
-// Footer email — click copies address, href keeps mailto for right-click
+// Footer email: click copies address, href keeps mailto for right-click
 (() => {
   const link = document.querySelector("a.footer-email");
   if (!link) return;
 
   const toast = link.querySelector(".footer-email__toast");
 
-  // Visually hidden live region — announces the copy to screen readers,
+  // Visually hidden live region: announces the copy to screen readers,
   // since the toast itself is aria-hidden decoration
   const announcer = document.createElement("span");
   announcer.setAttribute("role", "status");
@@ -1290,7 +1290,7 @@ const onScrollFrame = (() => {
       void toast.offsetWidth; // reflow so the animation restarts on rapid clicks
       toast.classList.add("rise");
     }).catch(() => {
-      // Clipboard unavailable (insecure context, permissions) — fall back to mailto
+      // Clipboard unavailable (insecure context, permissions): fall back to mailto
       window.location.href = link.href;
     });
   });

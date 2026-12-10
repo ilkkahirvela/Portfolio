@@ -106,7 +106,7 @@
     elLead.innerHTML = leadParas.map(p => `<p>${escapeHtml(p)}</p>`).join("");
   }
 
-  // Tags — single amber mono line, pip-separated (matches the level cards)
+  // Tags: single amber mono line, pip-separated (matches the level cards)
   if (elTags) {
     const tags = Array.isArray(project.tags) ? project.tags : [];
     elTags.textContent = tags.map(t => String(t)).join(" · ");
@@ -150,7 +150,7 @@ if (elLinks) {
 }
 
 
-  // Body sections (skip empty/TODO) — WIP projects without content get a notice
+  // Body sections (skip empty/TODO): WIP projects without content get a notice
   if (elBody) {
     const sectionsHtml = renderSections(project.content?.sections).trim();
     elBody.innerHTML = sectionsHtml
@@ -245,7 +245,7 @@ if (elLinks) {
     elRail.style.display = gallery.length ? "" : "none";
   }
 
-  // Prev / next level nav — walks the shared sortedProjects() order so the
+  // Prev / next level nav: walks the shared sortedProjects() order so the
   // world numbering always matches the strip and the briefing eyebrow.
   const elLevelNav = document.getElementById("pLevelNav");
   if (elLevelNav) {

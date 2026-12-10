@@ -75,7 +75,7 @@ body.page-exit{
   background: rgba(255,180,84,0.6);
 }
 
-/* Firefox only — in Chromium the standard scrollbar-color/width props would
+/* Firefox only: in Chromium the standard scrollbar-color/width props would
    override the square ::-webkit-scrollbar styles with the default rounded thumb */
 @supports not selector(::-webkit-scrollbar){
   html{
@@ -85,7 +85,7 @@ body.page-exit{
 
 a{ color: inherit; }
 
-/* Chrome typography — mono carries the game-UI identity, sans carries prose */
+/* Chrome typography: mono carries the game-UI identity, sans carries prose */
 h1, h2, h3,
 .name,
 header nav ul li a,
@@ -118,7 +118,7 @@ header{
   transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.28s ease;
 }
 
-/* On the home page the title screen owns the identity — the header slides in
+/* On the home page the title screen owns the identity: the header slides in
    only once the visitor scrolls past it (class managed in scripts.js) */
 header.header-hidden{
   transform: translateY(-100%);
@@ -230,7 +230,7 @@ section{
 
 #about{
   position: relative;
-  /* Full-viewport title screen (minus fixed header + HUD bar) —
+  /* Full-viewport title screen (minus fixed header + HUD bar),
      full-bleed so the starfield spans the whole screen */
   max-width: none;
   min-height: calc(100vh - 102px);
@@ -354,7 +354,7 @@ section{
   font-size: 1.04rem;
 }
 
-/* PRESS START prompt — specific selector so the #about p color doesn't mute it */
+/* PRESS START prompt: specific selector so the #about p color doesn't mute it */
 #about p.press-start{
   margin-top: 3rem;
   color: var(--accent);
@@ -383,7 +383,7 @@ section{
   animation-delay: calc(min(var(--card-index, 0), 3) * 40ms);
 }
 
-/* Filter change — CRT channel switch: cards power off to a scanline,
+/* Filter change (CRT channel switch): cards power off to a scanline,
    the new set powers back on (see rerender() in scripts.js) */
 @keyframes crtOff{
   0%  { opacity: 1; transform: scaleY(1);    filter: brightness(1); }
@@ -541,7 +541,7 @@ section{
 
 .level-strip:active{ cursor: grabbing; }
 
-/* Native scrollbar hidden — replaced by the custom .strip-scrollbar indicator
+/* Native scrollbar hidden: replaced by the custom .strip-scrollbar indicator
    below, which can fade in/out with the scrollable state (native thumbs can't) */
 .level-strip{ scrollbar-width: none; }
 .level-strip::-webkit-scrollbar{ display: none; }
@@ -876,7 +876,7 @@ section{
   padding: 22px;
 }
 
-/* 25×27 source sprite at 4× — integer scale keeps the pixels uniform */
+/* 25×27 source sprite at 4×: integer scale keeps the pixels uniform */
 #avatarImg{
   width: 100px;
   height: 108px;
@@ -1006,7 +1006,7 @@ section{
 }
 
 /* Filled cells light their frame to the accent so the bar reads as one
-   solid block — a faint frame over the dark panel otherwise misaligns with
+   solid block: a faint frame over the dark panel otherwise misaligns with
    the fill at fractional display scaling and looks like a notch on top. */
 .stat-card.go .stat-cells b.on{
   border-color: var(--accent);
@@ -1191,7 +1191,7 @@ section{
   max-width: 60ch;
 }
 
-/* Idling-cabinet breathe instead of a hard blink — stays readable, still alive */
+/* Idling-cabinet breathe instead of a hard blink: stays readable, still alive */
 @keyframes coinBreathe{
   0%, 100%{ opacity: 1; }
   50%     { opacity: 0.4; }
@@ -1222,7 +1222,7 @@ section{
   margin-top: 1.25rem;
 }
 
-/* Arcade buttons — credit slots on the continue screen */
+/* Arcade buttons: credit slots on the continue screen */
 .contact-btn{
   display: inline-flex;
   align-items: center;
@@ -1278,7 +1278,7 @@ button.contact-btn{
   position: relative;
 }
 
-/* Invisible bridge — keeps :hover alive while cursor crosses the gap */
+/* Invisible bridge: keeps :hover alive while cursor crosses the gap */
 .email-wrap::after{
   content: "";
   position: absolute;
@@ -1402,7 +1402,7 @@ footer{
   color: var(--accent);
 }
 
-/* Footer email — "Copied!" rises out above the label and fades, no layout shift */
+/* Footer email: "Copied!" rises out above the label and fades, no layout shift */
 .footer-email{
   position: relative;
 }
@@ -1420,7 +1420,7 @@ footer{
   opacity: 0;
   pointer-events: none;
   transform: translateX(-50%);
-  /* Own compositor layer — text rasterized once, moved as a texture */
+  /* Own compositor layer: text rasterized once, moved as a texture */
   will-change: transform, opacity;
 }
 
@@ -1549,7 +1549,7 @@ footer{
     letter-spacing: 0.06em;
   }
 
-  /* no hover on touch — drop the ▸ cursor's reserved space so
+  /* no hover on touch: drop the ▸ cursor's reserved space so
      three links + logo fit a 360px viewport on one line */
   header nav ul li a::before{ display: none; }
 
@@ -1840,7 +1840,7 @@ body:has(#about) main{
   opacity: 0.7;
 }
 
-/* Team indicator — person silhouette icon(s) */
+/* Team indicator: person silhouette icon(s) */
 .title-row-right {
   display: inline-flex;
   align-items: center;
@@ -1852,7 +1852,7 @@ body:has(#about) main{
    height, so both labels centre inside them identically and every text in the
    row lands on one baseline no matter how tall the icon beside it is. The icons
    are then centred in that same box, and an icon is the ONLY thing that should
-   ever be nudged vertically here — never the text, or the labels drift apart
+   ever be nudged vertically here, never the text, or the labels drift apart
    again (which is exactly what a -1px lift on .team-indicator used to cause). */
 .team-indicator,
 .duration-indicator {
@@ -1904,7 +1904,7 @@ body:has(#about) main{
   white-space: nowrap;
 }
 
-/* Duration indicator — clock icon + label */
+/* Duration indicator: clock icon + label */
 .duration-indicator {
   display: inline-flex;
   align-items: center;
@@ -1995,9 +1995,9 @@ body:has(#about) main{
 }
 
 /* Arcade arrow glyphs. Two things kept deliberately consistent site-wide:
-   (1) SIZE — a small fixed scale (below) instead of per-label em sizes, so every
+   (1) SIZE: a small fixed scale (below) instead of per-label em sizes, so every
        arrow lands on one of a few intentional sizes rather than dozens.
-   (2) CENTERING — triangle glyphs are drawn low in their em box, so they read below
+   (2) CENTERING: triangle glyphs are drawn low in their em box, so they read below
        the center of the uppercase label beside them; a translateY re-centers. The
        needed amount is NOT one value: a baseline-aligned inline glyph (::before
        cursors), a flex-centered glyph (buttons), and a glyph inline in normal-
@@ -2010,9 +2010,9 @@ body:has(#about) main{
   --arrow-ui: 0.9rem;
   --arrow-prompt: 0.8rem;
   --arrow-standalone: 1.3rem;
-  --arrow-nudge: -0.16em;          /* default — flex link buttons read centered here */
-  --arrow-nudge-cursor: -0.20em;   /* ::before nav cursors — baseline-aligned, sat low */
-  --arrow-nudge-tight: -0.10em;    /* back-link, prev/next — sat a touch high at default */
+  --arrow-nudge: -0.16em;          /* default: flex link buttons read centered here */
+  --arrow-nudge-cursor: -0.20em;   /* ::before nav cursors: baseline-aligned, sat low */
+  --arrow-nudge-tight: -0.10em;    /* back-link, prev/next: sat a touch high at default */
   --arrow-nudge-loose: -0.09em;    /* inline-in-text (▸ enter, ▼ prompts) + standalone ▲ */
 }
 
@@ -2028,12 +2028,12 @@ body:has(#about) main{
   transform: translateY(var(--arrow-nudge-loose));
 }
 
-/* ▸ inline in a card label — reads high at the default nudge */
+/* ▸ inline in a card label: reads high at the default nudge */
 .level-enter .nav-arrow{
   transform: translateY(var(--arrow-nudge-loose));
 }
 
-/* ◄ next to "back to projects" — a touch high at the default nudge */
+/* ◄ next to "back to projects": a touch high at the default nudge */
 .back-link .nav-arrow{
   transform: translateY(var(--arrow-nudge-tight));
 }
@@ -2043,7 +2043,7 @@ body:has(#about) main{
   transform: translateY(var(--arrow-nudge-loose));
 }
 
-/* Thin line-arrows (the scroll hint) already sit centered on the caps — the
+/* Thin line-arrows (the scroll hint) already sit centered on the caps: the
    --arrow-nudge is a correction for triangle glyphs only, so skip it here. */
 .strip-hint .nav-arrow{
   transform: none;
@@ -2304,8 +2304,8 @@ a.level-nav__slot:focus-visible{
    so the slot reads as an invitation only when the visitor engages it. */
 #project-details .level-nav__arrow{
   display: inline-block;
-  font-size: var(--arrow-ui); /* one of the shared arrow sizes — see .nav-arrow */
-  transform: translateY(var(--arrow-nudge-tight)); /* optical centering — see .nav-arrow */
+  font-size: var(--arrow-ui); /* one of the shared arrow sizes, see .nav-arrow */
+  transform: translateY(var(--arrow-nudge-tight)); /* optical centering, see .nav-arrow */
   transition: transform 0.15s ease;
 }
 
@@ -2488,7 +2488,7 @@ a.level-nav__slot--next:focus-visible .level-nav__arrow{
   pointer-events: none;
 }
 
-/* Arrow — triangle glyphs, matching the site-wide arrow system (see .nav-arrow) */
+/* Arrow: triangle glyphs, matching the site-wide arrow system (see .nav-arrow) */
 .lightbox__nav::before{
   position: absolute;
   top: 50%;
@@ -2496,7 +2496,7 @@ a.level-nav__slot--next:focus-visible .level-nav__arrow{
 
   line-height: 1;
   font-size: var(--arrow-standalone);
-  /* ◄ ► sit centered in their em box — unlike ▲/▼, no optical nudge needed */
+  /* ◄ ► sit centered in their em box: unlike ▲/▼, no optical nudge needed */
   transform: translate(-50%, -50%);
 }
 
@@ -2603,7 +2603,7 @@ body.lb-lock{
     transition-duration: 0.01ms !important;
   }
 
-  /* Blinking chrome would freeze at its dim keyframe — pin it fully visible */
+  /* Blinking chrome would freeze at its dim keyframe: pin it fully visible */
   .press-start,
   .insert-coin,
   .stamp-dev,

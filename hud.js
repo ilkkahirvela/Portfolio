@@ -39,7 +39,7 @@
 
   function save() {
     try { localStorage.setItem("ih-hud", JSON.stringify({ score, unlocked: [...unlocked] })); }
-    catch { /* storage unavailable — session-only score */ }
+    catch { /* storage unavailable: session-only score */ }
   }
 
   const scoreEl = bar.querySelector(".hud-score b");
@@ -134,7 +134,7 @@
   // The active section is picked deterministically from scroll position: the
   // last section whose top has crossed a reference line near the top of the
   // viewport. This replaces IntersectionObserver, whose "last intersecting entry
-  // wins" behaviour was screen-height dependent — on a tall monitor, landing on
+  // wins" behaviour was screen-height dependent: on a tall monitor, landing on
   // #projects (a short section) left the taller #tech-exp past its threshold too,
   // so STAT SHEET overwrote LEVEL SELECT. A single scroll-driven choice is
   // consistent on every screen size.
@@ -149,7 +149,7 @@
   const sections = Array.from(document.querySelectorAll("section[id]")).filter(s => LABELS[s.id]);
 
   if (sections.length) {
-    // Banner sweep (home only) — reused by the tracker below.
+    // Banner sweep (home only): reused by the tracker below.
     let showBanner = () => {};
     if (isHome && !REDUCED) {
       const bannerEl = document.createElement("div");
@@ -181,7 +181,7 @@
       // Reference line in the upper portion of the viewport. Capped well below
       // the shortest real section height so that after an #anchor jump (which
       // pins a section's top near the viewport top) the line still lands inside
-      // that section — keeping the choice consistent on tall screens. Sitting
+      // that section, keeping the choice consistent on tall screens. Sitting
       // lower than the header also lets trailing sections reach it with less
       // scroll, so each one still activates on tall monitors.
       const line = Math.min(window.innerHeight * 0.4, 440);
@@ -190,7 +190,7 @@
         if (s.getBoundingClientRect().top <= line) active = s;
       }
       // The last section can be too short to ever reach the line on tall
-      // screens (you run out of scroll first) — pin it once at the page bottom.
+      // screens (you run out of scroll first), so pin it once at the page bottom.
       const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
       if (atBottom) active = sections[sections.length - 1];
       if (!active || active.id === activeId) return;
@@ -222,7 +222,7 @@
       pos = (e.key === SEQ[pos]) ? pos + 1 : (e.key === SEQ[0] ? 1 : 0);
       if (pos !== SEQ.length) return;
       pos = 0;
-      achieve("konami", "OLD SCHOOL — code accepted", 500);
+      achieve("konami", "OLD SCHOOL: code accepted", 500);
       if (!REDUCED) {
         document.body.classList.add("crt-flash");
         setTimeout(() => document.body.classList.remove("crt-flash"), 700);
@@ -249,7 +249,7 @@
   const log = boot.querySelector(".boot-log");
   const fill = boot.querySelector(".boot-fill");
   const lines = [
-    "> IH-OS v1.0 — portfolio kernel",
+    "> IH-OS v1.0: portfolio kernel",
     `> mounting /projects .......... ${projCount} found`,
     "> loading pixel shaders ....... OK",
     "> waking recruiter interface .. OK",

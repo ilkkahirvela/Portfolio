@@ -7,7 +7,7 @@ body.has-chrome{
   padding-bottom: 46px;
 }
 
-/* CRT scanlines — sits above content, below the lightbox */
+/* CRT scanlines: sits above content, below the lightbox */
 .crt-scanlines{
   position: fixed;
   inset: 0;
@@ -184,7 +184,7 @@ body.has-chrome{
   color: var(--muted);
 }
 
-/* Section banner — sweeps in when a screen is entered the first time */
+/* Section banner: sweeps in when a screen is entered the first time */
 .hud-banner{
   position: fixed;
   top: 96px;
@@ -219,7 +219,7 @@ body.crt-flash .crt-scanlines{
   background: repeating-linear-gradient(to bottom, rgba(255,180,84,0.14) 0 1px, transparent 1px 3px);
 }
 
-/* NOW LOADING wipe — internal navigation transition */
+/* NOW LOADING wipe: internal navigation transition */
 .load-wipe{
   position: fixed;
   inset: 0;

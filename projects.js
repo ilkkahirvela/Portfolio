@@ -544,8 +544,8 @@ function buildTeamIndicator(teamSize) {
   }
   // One glyph, not three overlapping <svg>s in opacity-carrying spans. Visually
   // identical to that old stack (verified by pixel diff: max channel delta 5/255,
-  // i.e. antialiasing only) — same three equal-sized figures, same 1/0.45/0.15
-  // fade, same overlap — but the offsets now live in the viewBox instead of a
+  // i.e. antialiasing only): same three equal-sized figures, same 1/0.45/0.15
+  // fade, same overlap, but the offsets now live in the viewBox instead of a
   // margin-left:-4px that any flex change could cancel.
   // Geometry: the old icons were 11x13px boxes on a `0 0 10 12` viewBox, so
   // preserveAspectRatio scaled them by 13/12; a -4px margin on an 11px box put

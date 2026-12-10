@@ -1,4 +1,4 @@
-# Ilkka Hirvelä — Portfolio
+# Ilkka Hirvelä | Portfolio
 
 Personal portfolio site showcasing my game development projects and technical skills.
 
