@@ -213,6 +213,16 @@ body.has-chrome{
   opacity: 1;
 }
 
+/* Narrower screens: the section heading lands right where the banner sits
+   (and wide headings reach the centre), so the banner drops to just above
+   the HUD bar instead. */
+@media (max-width: 980px){
+  .hud-banner{
+    top: auto;
+    bottom: 56px;
+  }
+}
+
 /* Konami CRT flash */
 body.crt-flash .crt-scanlines{
   opacity: 1;
