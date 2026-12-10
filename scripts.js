@@ -828,14 +828,38 @@ const onScrollFrame = (() => {
   if (!btn) return;
 
   // On the home page the projects strip is full-bleed, so hold the button back
-  // until that section has scrolled off the top — otherwise it sits over the
-  // cards. Project pages have no strip, so fall back to a simple scroll offset.
+  // until that section has scrolled off the top (otherwise it sits over the
+  // cards). Project pages have no strip, so fall back to a simple scroll offset.
   const projects = document.getElementById("projects");
 
+  // Controls the button must never cover. On wide screens it sits in the side
+  // margin and never touches them; on narrow ones there is no margin, so it
+  // steps aside while one of these passes under its spot.
+  const keepClear = document.querySelectorAll(".continue-screen, .level-nav");
+  const CLEARANCE = 12;
+
+  function overlapsControls() {
+    if (!keepClear.length) return false;
+    // Resting spot: undo the hide/show translate so the test can't flicker
+    // as the button slides in and out.
+    const r = btn.getBoundingClientRect();
+    const shift = new DOMMatrixReadOnly(getComputedStyle(btn).transform).m42;
+    const top = r.top - shift - CLEARANCE;
+    const bottom = r.bottom - shift + CLEARANCE;
+    const left = r.left - CLEARANCE;
+    const right = r.right + CLEARANCE;
+    for (const el of keepClear) {
+      const z = el.getBoundingClientRect();
+      if (z.width === 0) continue;
+      if (z.left < right && z.right > left && z.top < bottom && z.bottom > top) return true;
+    }
+    return false;
+  }
+
   onScrollFrame(() => {
-    const show = projects
+    const show = (projects
       ? projects.getBoundingClientRect().bottom <= 0
-      : window.scrollY > 400;
+      : window.scrollY > 400) && !overlapsControls();
     btn.classList.toggle("is-visible", show);
   });
 
