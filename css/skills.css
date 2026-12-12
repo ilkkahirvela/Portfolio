@@ -103,6 +103,9 @@
   animation: ledPulse 2.2s ease infinite;
 }
 
+/* Paused while the stat sheet is out of view (scripts.js tags it) */
+#tech-exp.is-offscreen .char-rows .online::before{ animation-play-state: paused; }
+
 /* Stat card */
 .stat-card{
   display: flex;

@@ -254,7 +254,7 @@
     <div class="boot-inner">
       <pre class="boot-log"></pre>
       <div class="boot-bar"><i class="boot-fill"></i></div>
-      <div class="boot-skip">click or press any key to skip</div>
+      <div class="boot-skip">${matchMedia("(hover: none)").matches ? "tap to skip" : "click or press any key to skip"}</div>
     </div>`;
   document.body.appendChild(boot);
 
@@ -274,7 +274,7 @@
     bootDone = true;
     boot.classList.add("done");
     setTimeout(() => boot.remove(), 600);
-    window.removeEventListener("keydown", finishBoot);
+    skipEvents.forEach(t => window.removeEventListener(t, finishBoot));
   }
 
   lines.forEach((line, i) => setTimeout(() => {
@@ -284,6 +284,9 @@
     if (i === lines.length - 1) setTimeout(finishBoot, 500);
   }, 200 + i * 240));
 
-  window.addEventListener("keydown", finishBoot);
+  // Any key, click, tap, wheel or swipe skips (a swipe used to scroll the page
+  // underneath while the boot kept playing)
+  const skipEvents = ["keydown", "touchstart", "wheel"];
+  skipEvents.forEach(t => window.addEventListener(t, finishBoot, { passive: true }));
   boot.addEventListener("click", finishBoot);
 })();

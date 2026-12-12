@@ -3,6 +3,10 @@
   const detailsRoot = document.getElementById("project-details");
   if (!detailsRoot) return;
 
+  // Reveal the template once this synchronous render has finished, whichever
+  // path it took (project, no id, unknown id); css/project.css hides it until then
+  queueMicrotask(() => detailsRoot.classList.add("is-ready"));
+
   if (typeof PROJECTS === "undefined" || !Array.isArray(PROJECTS)) {
     console.warn("PROJECTS array missing. Did you load projects.js before projectPage.js?");
     return;
@@ -171,7 +175,7 @@ if (elLinks) {
   // medal), absolutely positioned just right of the heading (see css/project.css).
   if (elTitleAward && award?.image) {
     elTitleAward.innerHTML =
-      `<img class="award-badge" src="${escapeAttr(award.image)}" alt="${escapeAttr(award.alt || "Award")}" loading="lazy" decoding="async" />`;
+      `<img class="award-badge" src="${escapeAttr(award.image)}" alt="${escapeAttr(award.alt || "Award")}" decoding="async" />`; // above the fold: not lazy
   }
 
   if (elGallery) {

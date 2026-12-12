@@ -175,6 +175,9 @@
   animation: coinBreathe 2.5s ease-in-out infinite;
 }
 
+/* Paused while the continue screen is out of view (scripts.js tags it) */
+#contact.is-offscreen .insert-coin{ animation-play-state: paused; }
+
 .continue-screen .contact-links{
   justify-content: center;
 }

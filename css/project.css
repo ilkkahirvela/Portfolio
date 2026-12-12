@@ -42,9 +42,29 @@ body:has(#about) main{
 
 #project-details{
   flex: 1;
+  /* Full width from the first paint: as a column flex item with auto margins
+     it would otherwise shrink to the empty template and jump wide once the
+     content arrives */
+  width: 100%;
   max-width: 1100px;
+  /* At least a screen tall from the first paint, so the footer starts below
+     the fold instead of being pushed down (a layout shift) once content lands */
+  min-height: 100vh;
   margin: 0 auto;
   padding: 3.25rem 20px;
+}
+
+/* The template stays invisible until projectPage.js has filled it (it adds
+   .is-ready), so visitors never see the placeholder. If the script never
+   runs, it shows anyway after 3s. Hidden, not removed: it still takes its
+   space, so nothing shifts when it appears. */
+#project-details:not(.is-ready) .project-layout{
+  visibility: hidden;
+  animation: projectRevealFallback 0s linear 3s forwards;
+}
+
+@keyframes projectRevealFallback{
+  to{ visibility: visible; }
 }
 
 /* Back link */

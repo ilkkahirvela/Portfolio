@@ -95,6 +95,9 @@
   animation: pressBlink 1.5s steps(1) infinite;
 }
 
+/* Paused while the title screen is out of view (scripts.js tags it) */
+#about.is-offscreen .press-start{ animation-play-state: paused; }
+
 
 #heroCanvas{
   position: absolute;

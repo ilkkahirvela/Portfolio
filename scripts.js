@@ -509,7 +509,9 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
     `;
 
     // Motion preview: swap art to the gameplay loop on hover (lazy-loads once)
-    if (p.preview && !REDUCED_MOTION) {
+    // (hover devices only: on touch, a tap fires mouseenter right before it
+    // navigates, which would start a 200-550 KB download for nothing)
+    if (p.preview && !REDUCED_MOTION && window.matchMedia("(hover: hover)").matches) {
       const art = card.querySelector(".level-art-img");
       card.addEventListener("mouseenter", () => {
         art.style.backgroundImage = `url('${p.preview}')`;
@@ -576,24 +578,40 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
     }
   }
 
+  // The loop only runs while the title screen is on screen: offscreen it stops
+  // asking for frames entirely, so the page can go idle (phones' battery)
+  let raf = 0;
   function loop(t) {
-    if (visible) {
-      for (const st of stars) {
-        st.y += st.v / 1000;
-        if (st.y > 1) { st.y = 0; st.x = Math.random(); }
-      }
-      draw(t);
+    raf = 0;
+    if (!visible) return;
+    for (const st of stars) {
+      st.y += st.v / 1000;
+      if (st.y > 1) { st.y = 0; st.x = Math.random(); }
     }
-    requestAnimationFrame(loop);
+    draw(t);
+    raf = requestAnimationFrame(loop);
   }
 
   window.addEventListener('resize', resize);
   new IntersectionObserver(entries => {
     visible = entries[0].isIntersecting;
+    if (visible && !raf && !REDUCED_MOTION) raf = requestAnimationFrame(loop);
   }, { threshold: 0 }).observe(section);
 
   resize(); // draws once under reduced motion; the loop takes over otherwise
-  if (!REDUCED_MOTION) requestAnimationFrame(loop);
+  if (!REDUCED_MOTION) raf = requestAnimationFrame(loop);
+})();
+
+// Infinite decorative CSS animations (title prompt blink, stat-sheet LED, the
+// continue screen's coin) pause while their screen is out of view: tagged
+// .is-offscreen here, paused in their CSS files. Saves repaints on phones.
+(() => {
+  const screens = ["about", "tech-exp", "contact"].map(id => document.getElementById(id)).filter(Boolean);
+  if (!screens.length) return;
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(en => en.target.classList.toggle("is-offscreen", !en.isIntersecting));
+  }, { threshold: 0 });
+  screens.forEach(s => obs.observe(s));
 })();
 
 // Text scramble
@@ -768,6 +786,9 @@ window.addEventListener("pageshow", e => {
 
 document.addEventListener("click", e => {
   if (REDUCED_MOTION) return; // navigate natively, no exit transition
+  // Ctrl/Cmd/Shift/Alt-click and non-left buttons mean "new tab/window" or
+  // similar: leave those to the browser
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const link = e.target.closest("a[href]");
   if (!link) return;
   const href = link.getAttribute("href");
