@@ -294,11 +294,28 @@
 }
 
 .level-art-img{
+  position: relative; /* holds the hover preview video */
   width: 100%;
   height: 100%;
   background-size: cover;
   background-position: center;
   transition: transform 0.45s ease;
+}
+
+/* Hover preview clip (scripts.js): inside the art layer, so it drifts with the
+   parallax; shown only once it is actually playing, so no blank frame flashes */
+.level-art-preview{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.level-art-preview.is-playing{
+  opacity: 1;
 }
 
 /* Parallax: the art drifts against the cursor (scripts.js sets --art-x/y),

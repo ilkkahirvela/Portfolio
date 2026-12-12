@@ -7,7 +7,7 @@ const PROJECTS = [
     team: 1,
     duration: "13+ weeks",
     image: "media/coinflippa/coinflippa-preview.webp",
-    preview: "media/coinflippa/card-loop.webp",
+    preview: "media/coinflippa/card-loop.mp4",
     description:
       "A 1000-player elimination game built on the simplest game there is: the coin flip. A polished mobile game with a real-time multiplayer stack.",
     tags: ["Unity", "C#", "3D", "Mobile"],
@@ -113,7 +113,7 @@ const PROJECTS = [
     team: 6,
     duration: "10+ weeks",
     image: "media/kindling/kindling-preview.webp",
-    preview: "media/kindling/clip-ray-puzzle.webp",
+    preview: "media/kindling/clip-ray-puzzle-thumb.mp4",
     description:
       "Top-down adventure puzzle game about restoring light to a darkened world, made in Unity with a team of six. A finalist in the Bit1 student game competition. A single lantern is your light, your weapon, your health, and your way through every puzzle. I built the Lantern and its light interactions, the player and Lantern movement, and the camera and cutscene systems.",
     tags: ["Unity", "C#", "2D", "Pixel Art"],
@@ -302,7 +302,7 @@ const PROJECTS = [
     team: 9,
     duration: "~8 weeks",
     image: "media/y2kentity/y2kentity-preview.webp",
-    preview: "media/y2kentity/clip-purple.webp",
+    preview: "media/y2kentity/clip-purple-thumb.mp4",
     description:
       "Turn-based tactics RPG made in Unity as a student team project. I built the grid foundation, the camera system, and the combat UI.",
     tags: ["Unity", "C#", "3D"],
@@ -452,7 +452,7 @@ const PROJECTS = [
     team: 1,
     duration: "~6 weeks",
     image: "media/viridianland/preview.webp",
-    preview: "media/viridianland/clip-gameplay.webp",
+    preview: "media/viridianland/clip-gameplay-thumb.mp4",
     description:
       "Top-down shooter built in Unity over six weeks. My first game in the engine, covering gameplay systems and pixel art from scratch.",
     tags: ["Unity", "C#", "2D", "Pixel Art"],

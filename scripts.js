@@ -508,17 +508,43 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
       </div>
     `;
 
-    // Motion preview: swap art to the gameplay loop on hover (lazy-loads once)
-    // (hover devices only: on touch, a tap fires mouseenter right before it
-    // navigates, which would start a 200-550 KB download for nothing)
+    // Motion preview: the gameplay loop plays over the art on hover (loaded on
+    // first hover). A video preview sits inside the art layer, so it drifts
+    // with the parallax, and fades in once it is actually playing; several
+    // reuse the project page's first gallery clip, so a hover also warms that
+    // page. An image preview swaps the art's background instead. Hover devices
+    // only: on touch, a tap fires mouseenter right before it navigates.
     if (p.preview && !REDUCED_MOTION && window.matchMedia("(hover: hover)").matches) {
       const art = card.querySelector(".level-art-img");
-      card.addEventListener("mouseenter", () => {
-        art.style.backgroundImage = `url('${p.preview}')`;
-      });
-      card.addEventListener("mouseleave", () => {
-        art.style.backgroundImage = p.image ? `url('${p.image}')` : "";
-      });
+      if (/\.(mp4|webm)(\?.*)?$/i.test(p.preview)) {
+        let video = null;
+        card.addEventListener("mouseenter", () => {
+          if (!video) {
+            video = document.createElement("video");
+            video.className = "level-art-preview";
+            video.muted = true;
+            video.loop = true;
+            video.playsInline = true;
+            video.setAttribute("aria-hidden", "true");
+            video.addEventListener("playing", () => video.classList.add("is-playing"));
+            video.src = p.preview;
+            art.appendChild(video);
+          }
+          video.play().catch(() => {});
+        });
+        card.addEventListener("mouseleave", () => {
+          if (!video) return;
+          video.pause();
+          video.classList.remove("is-playing");
+        });
+      } else {
+        card.addEventListener("mouseenter", () => {
+          art.style.backgroundImage = `url('${p.preview}')`;
+        });
+        card.addEventListener("mouseleave", () => {
+          art.style.backgroundImage = p.image ? `url('${p.image}')` : "";
+        });
+      }
     }
 
     return card;
