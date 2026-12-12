@@ -101,6 +101,15 @@ header nav ul li a,
   font-family: var(--mono);
 }
 
+/* Hints with two wordings (index.html): keys and mouse by default, touch
+   wording on devices that can't hover */
+.hint-touch{ display: none; }
+
+@media (hover: none){
+  .hint-pointer{ display: none; }
+  .hint-touch{ display: inline; }
+}
+
 /* ============================
    Header
 ============================ */
