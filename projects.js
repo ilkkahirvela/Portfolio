@@ -6,7 +6,7 @@ const PROJECTS = [
     year: 2026,
     team: 1,
     duration: "13+ weeks",
-    image: "media/coinflippa/coinflippa-preview.webp",
+    image: "media/coinflippa/card-art.webp",
     preview: "media/coinflippa/card-loop.mp4",
     description:
       "A 1000-player elimination game built on the simplest game there is: the coin flip. A polished mobile game with a real-time multiplayer stack.",
@@ -112,7 +112,7 @@ const PROJECTS = [
     year: 2026,
     team: 6,
     duration: "10+ weeks",
-    image: "media/kindling/kindling-preview.webp",
+    image: "media/kindling/card-art.webp",
     preview: "media/kindling/clip-ray-puzzle-thumb.mp4",
     description:
       "Top-down adventure puzzle game about restoring light to a darkened world, made in Unity with a team of six. A finalist in the Bit1 student game competition. A single lantern is your light, your weapon, your health, and your way through every puzzle. I built the Lantern and its light interactions, the player and Lantern movement, and the camera and cutscene systems.",
@@ -233,7 +233,7 @@ const PROJECTS = [
     order: 3,
     team: 1,
     duration: "~8 weeks",
-    image: "media/chessmachine3000/gameplay.webp",
+    image: "media/chessmachine3000/card-art.webp",
     preview: "media/chessmachine3000/card-loop.webp",
     description:
       "Terminal-based chess engine with a minimax AI opponent. Supports human vs bot and bot vs bot modes with full chess rule coverage.",
@@ -285,7 +285,7 @@ const PROJECTS = [
       gallery: [
         { full: "media/chessmachine3000/bot-vs-bot.webp", still: "media/chessmachine3000/bot-vs-bot-still.webp" },
         "media/chessmachine3000/settings.webp",
-        "media/chessmachine3000/gameplay.webp"
+        "media/chessmachine3000/card-art.webp"
       ],
       links: {
         github: "https://github.com/ilkkahirvela/ChessMachine3000",
@@ -301,7 +301,7 @@ const PROJECTS = [
     order: 2,
     team: 9,
     duration: "~8 weeks",
-    image: "media/y2kentity/y2kentity-preview.webp",
+    image: "media/y2kentity/card-art.webp",
     preview: "media/y2kentity/clip-purple-thumb.mp4",
     description:
       "Turn-based tactics RPG made in Unity as a student team project. I built the grid foundation, the camera system, and the combat UI.",
@@ -390,7 +390,7 @@ const PROJECTS = [
     order: 1,
     team: 1,
     duration: "~1 week",
-    image: "media/mazesolver/mazesolver-preview.webp",
+    image: "media/mazesolver/card-art.webp",
     preview: "media/mazesolver/maze-solver-demo.webp",
     description:
       "Generates and solves mazes in real time, with animated step-by-step visualization and adjustable settings.",
@@ -436,7 +436,7 @@ const PROJECTS = [
       gallery: [
         { full: "media/mazesolver/maze-solver-demo.webp", still: "media/mazesolver/maze-solver-demo-still.webp" },
         "media/mazesolver/settings.webp",
-        "media/mazesolver/mazesolver-preview.webp"
+        "media/mazesolver/card-art.webp"
       ],
       links: {
         github: "https://github.com/ilkkahirvela/MazeSolver-SFML",
@@ -451,7 +451,7 @@ const PROJECTS = [
     year: 2024,
     team: 1,
     duration: "~6 weeks",
-    image: "media/viridianland/preview.webp",
+    image: "media/viridianland/card-art.webp",
     preview: "media/viridianland/clip-gameplay-thumb.mp4",
     description:
       "Top-down shooter built in Unity over six weeks. My first game in the engine, covering gameplay systems and pixel art from scratch.",
