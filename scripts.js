@@ -26,9 +26,6 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
 
   const allProjects = sortedProjects(PROJECTS);
 
-  // stable WORLD numbering: follows the sorted order, unaffected by filtering
-  allProjects.forEach((p, i) => { p._world = i; });
-
   // A few broad filters rather than a chip per tag: with a handful of projects,
   // one chip for every tag is more noise than help. A filter that matches
   // nothing, or every project, is left out.
@@ -129,7 +126,7 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
       sessionStorage.setItem(RETURN_KEY, JSON.stringify({
         id: card.dataset.id, offset, keyboard: e.detail === 0,
       }));
-    } catch { /* storage unavailable, the strip just starts at World 01 */ }
+    } catch { /* storage unavailable, the strip just starts at the first level */ }
   });
   (() => {
     let saved = null;
@@ -180,7 +177,7 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
   const scouted = new Set();
   function scoutCard(card) {
     scouted.add(card.href);
-    if (scouted.size >= 3) window.HUD?.achieve?.("scout", "LEVEL SCOUT: browsed the worlds", 150);
+    if (scouted.size >= 3) window.HUD?.achieve?.("scout", "LEVEL SCOUT: browsed the levels", 150);
   }
   let dwellCard = null;
   let dwellTimer;
@@ -473,8 +470,11 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
     // Defer the thumbnail: hold the URL in data-bg and let the strip observer
     // apply it as the card nears view, so off-screen cards don't all fetch on load.
     const artBg = p.image ? ` data-bg="${escapeHtml(p.image)}"` : "";
-    const world = String((p._world ?? index) + 1).padStart(2, "0");
-    const yearHtml = p.year != null ? ` · ${escapeHtml(String(p.year))}` : "";
+    // Topline label: "★ FEATURED · 2026", or just the year
+    const labelHtml = [
+      p.featured ? `<span class="level-feat">★ Featured</span>` : "",
+      p.year != null ? escapeHtml(String(p.year)) : "",
+    ].filter(Boolean).join(" · ");
 
     // Optional award badge, pinned to the preview's corner (decorative here:
     // the project page carries the labelled version).
@@ -488,10 +488,9 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
       : (p.wip
         ? `<span class="stamp stamp-dev">In Dev</span>`
         : `<span class="stamp stamp-clear">Clear!</span>`);
-    const stamps = [
-      p.featured ? `<span class="stamp stamp-feat">Featured</span>` : "",
-      statusStamp,
-    ].filter(Boolean).join("");
+    // The status stamp is the topline's only stamp, so it always sits at the
+    // right edge; FEATURED rides in the label on the left instead.
+    const stamps = statusStamp;
 
     // The card shows two tags in a fixed order, "<engine or library> · <language>",
     // so the language always sits rightmost; search, filters and the project
@@ -511,7 +510,7 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
       <div class="level-art"><div class="level-art-img${p.image ? "" : " no-image"}"${artBg}></div>${awardHtml}</div>
       <div class="level-meta">
         <div class="level-topline">
-          <span class="level-num">World ${world}${yearHtml}</span>
+          <span class="level-label">${labelHtml}</span>
           <span class="level-stamps">${stamps}</span>
         </div>
         <h3 class="level-title" id="${cardId}-title">${escapeHtml(p.title ?? "Untitled")}</h3>
@@ -920,9 +919,7 @@ document.addEventListener("click", e => {
   let label = link.dataset.loadingLabel || "";
   const card = link.closest(".level-card");
   if (!label && card) {
-    const world = card.querySelector(".level-num")?.textContent.split("·")[0].trim() || "";
-    const title = card.querySelector(".level-title")?.textContent.trim() || "";
-    label = [world, title].filter(Boolean).join(" · ");
+    label = card.querySelector(".level-title")?.textContent.trim() || "";
   } else if (!label && /index\.html|^\.?\/?$/.test(href.split("#")[0])) {
     label = "Level Select";
   }

@@ -507,7 +507,7 @@ const PROJECTS = [
 
 // Canonical display order: featured first, then non-WIP before WIP,
 // then newest, then manual order. Used by the level strip AND the
-// project page (for stable WORLD numbering).
+// project page (prev / next level order).
 function sortedProjects(list = PROJECTS) {
   return [...list].sort((a, b) => {
     const af = a.featured ? 1 : 0;

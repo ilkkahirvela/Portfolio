@@ -79,18 +79,16 @@
   document.title = `Ilkka Hirvelä | ${project.title || "Project"}`;
   if (elTitle) elTitle.textContent = project.title || "Project";
 
-  // Briefing eyebrow: WORLD 0X · LEVEL BRIEFING + status stamp
+  // Briefing eyebrow: LEVEL BRIEFING + status stamp
   const elBriefing = document.getElementById("pBriefing");
-  if (elBriefing && typeof sortedProjects === "function") {
-    const worldIdx = sortedProjects().findIndex(p => p.id === project.id);
-    const world = worldIdx >= 0 ? `World ${String(worldIdx + 1).padStart(2, "0")}` : "";
+  if (elBriefing) {
     const stamp = project.showStatusStamp === false
       ? ""
       : (project.wip
         ? `<span class="stamp stamp-dev">In Dev</span>`
         : `<span class="stamp stamp-clear">Clear!</span>`);
     elBriefing.innerHTML =
-      `<span>${escapeHtml([world, "Level Briefing"].filter(Boolean).join(" · "))}</span>${stamp}`;
+      `<span>Level Briefing</span>${stamp}`;
   }
 
   // Lead text: prefer content.summary (string OR array of paragraphs), fallback
@@ -291,15 +289,14 @@ if (elLinks) {
   }
 
   // Prev / next level nav: walks the shared sortedProjects() order so the
-  // world numbering always matches the strip and the briefing eyebrow.
+  // prev / next always match the strip's order.
   const elLevelNav = document.getElementById("pLevelNav");
   if (elLevelNav) {
     const sorted = typeof sortedProjects === "function" ? sortedProjects() : PROJECTS.slice();
     const idx = sorted.findIndex(p => p.id === project.id);
     const slot = (p, dir) => {
       if (!p) return `<span class="level-nav__slot" aria-hidden="true"></span>`;
-      const world = `World ${String(sorted.indexOf(p) + 1).padStart(2, "0")}`;
-      const loadLabel = [world, p.title || "Project"].join(" · ");
+      const loadLabel = p.title || "Project";
       const arrow = `<span class="level-nav__arrow">${dir === "prev" ? "◄" : "►"}</span>`;
       const dirLabel = dir === "prev" ? `${arrow} Prev Level` : `Next Level ${arrow}`;
       return `

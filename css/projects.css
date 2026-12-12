@@ -387,14 +387,13 @@
   transform: rotate(-3deg);
 }
 
-/* Card-only, so the stamp keeps pace with .level-num beside it. The bare .stamp
+/* Card-only, so the stamp keeps pace with .level-label beside it. The bare .stamp
    size still governs the project page's briefing eyebrow. */
 .level-stamps .stamp{
   font-size: 0.62rem;
 }
 
 .stamp-clear{ color: var(--green); }
-.stamp-feat{ color: var(--accent); background: rgba(255,180,84,0.08); }
 .stamp-dev{
   color: var(--accent);
   animation: stampBlink 2.2s steps(1) infinite;
@@ -420,7 +419,7 @@
    row would push the title further from this row than from its own
    description. 17px is the label's own line box, so the row measures as text
    and the taller stamp overflows it evenly. Re-check the title's spacing if
-   .level-num's size changes. */
+   .level-label's size changes. */
 .level-topline{
   display: flex;
   align-items: center;
@@ -432,12 +431,18 @@
 /* A step bigger than the other small labels: the year rides here, and four
    digits at 0.22em tracking need the room. Only one step, since the topline
    is chrome and the title below it stays the loudest. */
-.level-num{
+.level-label{
   font-size: 0.68rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--muted);
   white-space: nowrap;
+}
+
+/* Featured projects say so here, in amber, ahead of the year (no tag over the
+   art: titles and logos live there) */
+.level-feat{
+  color: var(--accent);
 }
 
 .level-title{
