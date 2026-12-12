@@ -242,31 +242,37 @@
     });
   }
 
-  // Boot sequence: once per session, skipped under reduced motion
-  if (REDUCED || sessionStorage.getItem("ih-booted")) return;
+  // Boot sequence: once per session, skipped under reduced motion. The overlay
+  // is put in by an inline script at the top of <body>, so it covers the page
+  // from the first paint, and its log and bar animate in CSS (css/chrome.css)
+  // while the rest loads. This ends it once the page is ready: at least
+  // BOOT_MIN_MS after navigation, with the fonts in (capped).
+  const existingBoot = document.getElementById("chromeBoot");
+  if (REDUCED || sessionStorage.getItem("ih-booted")) {
+    existingBoot?.remove();
+    return;
+  }
   sessionStorage.setItem("ih-booted", "1");
 
-  const projCount = (typeof PROJECTS !== "undefined" && Array.isArray(PROJECTS)) ? PROJECTS.length : "?";
-  const boot = document.createElement("div");
-  boot.id = "chromeBoot";
-  boot.setAttribute("aria-hidden", "true");
-  boot.innerHTML = `
-    <div class="boot-inner">
-      <pre class="boot-log"></pre>
-      <div class="boot-bar"><i class="boot-fill"></i></div>
-      <div class="boot-skip">${matchMedia("(hover: none)").matches ? "tap to skip" : "click or press any key to skip"}</div>
-    </div>`;
-  document.body.appendChild(boot);
+  const BOOT_MIN_MS = 1000;   // never shorter than the log takes to play
+  const FONT_WAIT_MS = 1200;  // how long past that to wait for the web fonts
 
-  const log = boot.querySelector(".boot-log");
-  const fill = boot.querySelector(".boot-fill");
-  const lines = [
-    "> IH-OS v1.0: portfolio kernel",
-    `> mounting /projects .......... ${projCount} found`,
-    "> loading pixel shaders ....... OK",
-    "> waking recruiter interface .. OK",
-    "> INSERT PLAYER",
-  ];
+  let boot = existingBoot;
+  if (!boot) {
+    // The inline script didn't run (page without it): build the same overlay
+    const lines = ["> IH-OS v1.0: portfolio kernel", '> mounting /projects .......... <span class="boot-count">OK</span>',
+      "> loading pixel shaders ....... OK", "> waking recruiter interface .. OK", "> INSERT PLAYER"];
+    boot = document.createElement("div");
+    boot.id = "chromeBoot";
+    boot.setAttribute("aria-hidden", "true");
+    boot.innerHTML = `<div class="boot-inner"><pre class="boot-log">${lines.map((l, i) => `<span class="boot-line" style="--i:${i}">${l}</span>`).join("")}</pre>` +
+      `<div class="boot-bar"><i class="boot-fill"></i></div>` +
+      `<div class="boot-skip"><span class="hint-pointer">click or press any key to skip</span><span class="hint-touch">tap to skip</span></div></div>`;
+    document.body.appendChild(boot);
+  }
+
+  const countEl = boot.querySelector(".boot-count");
+  if (countEl && typeof PROJECTS !== "undefined" && Array.isArray(PROJECTS)) countEl.textContent = `${PROJECTS.length} found`;
 
   let bootDone = false;
   function finishBoot() {
@@ -277,12 +283,14 @@
     skipEvents.forEach(t => window.removeEventListener(t, finishBoot));
   }
 
-  lines.forEach((line, i) => setTimeout(() => {
-    if (bootDone) return;
-    log.textContent += line + "\n";
-    fill.style.width = ((i + 1) / lines.length * 100) + "%";
-    if (i === lines.length - 1) setTimeout(finishBoot, 500);
-  }, 200 + i * 240));
+  // Ready: the scripts have run (we're here), the minimum has passed since
+  // navigation, and the fonts are loaded or we've waited long enough for them
+  const minLeft = Math.max(0, BOOT_MIN_MS - performance.now());
+  const fontsReady = document.fonts?.ready ?? Promise.resolve();
+  Promise.all([
+    new Promise(r => setTimeout(r, minLeft)),
+    Promise.race([fontsReady, new Promise(r => setTimeout(r, minLeft + FONT_WAIT_MS))]),
+  ]).then(finishBoot);
 
   // Any key, click, tap, wheel or swipe skips (a swipe used to scroll the page
   // underneath while the boot kept playing)

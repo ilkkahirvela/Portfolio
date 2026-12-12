@@ -36,6 +36,23 @@
 </head>
 
 <body>
+  <!-- First visit of a session: the boot overlay goes in before any content
+       paints (hud.js ends it once the page is ready; css/chrome.css animates it) -->
+  <script>
+  (function () {
+    try {
+      if (sessionStorage.getItem("ih-booted") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    } catch (e) { return; }
+    var lines = ["> IH-OS v1.0: portfolio kernel", "> mounting /projects .......... <span class=\"boot-count\">OK</span>",
+      "> loading pixel shaders ....... OK", "> waking recruiter interface .. OK", "> INSERT PLAYER"];
+    document.body.insertAdjacentHTML("afterbegin",
+      '<div id="chromeBoot" aria-hidden="true"><div class="boot-inner"><pre class="boot-log">' +
+      lines.map(function (l, i) { return '<span class="boot-line" style="--i:' + i + '">' + l + "</span>"; }).join("") +
+      '</pre><div class="boot-bar"><i class="boot-fill"></i></div>' +
+      '<div class="boot-skip"><span class="hint-pointer">click or press any key to skip</span><span class="hint-touch">tap to skip</span></div>' +
+      "</div></div>");
+  })();
+  </script>
   <header>
     <div class="header-container">
       <div class="name">Ilkka Hirvelä</div>
