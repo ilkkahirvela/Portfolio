@@ -136,6 +136,12 @@ header.header-hidden{
   box-shadow: none;
 }
 
+/* ...but it comes down while a keyboard user is in it, so its links are never
+   invisible tab stops */
+header.header-hidden:focus-within{
+  transform: none;
+}
+
 header.scrolled{
   background: rgba(11,9,8,0.85);
   backdrop-filter: blur(14px);
@@ -235,3 +241,14 @@ section{
 #projects{ animation: fadeUp 0.5s ease 0.08s both; }
 #tech-exp{ animation: fadeUp 0.5s ease 0.14s both; }
 #contact { animation: fadeUp 0.5s ease 0.18s both; }
+
+/* Touch: the header links are 18px tall; an invisible hit area takes them
+   to 44px without moving anything (6px each side stays inside the 13px gap) */
+@media (pointer: coarse){
+  header nav ul li a{ position: relative; }
+  header nav ul li a::after{
+    content: "";
+    position: absolute;
+    inset: -13px -6px;
+  }
+}

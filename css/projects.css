@@ -500,3 +500,14 @@
   color: var(--muted);
   font-size: 0.9rem;
 }
+
+/* Touch: a slightly bigger hit area for the 27px filter chips. 4px each way,
+   because the chips wrap with an 8px gap and the areas mustn't overlap. */
+@media (pointer: coarse){
+  .filter-chip{ position: relative; }
+  .filter-chip::after{
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+}

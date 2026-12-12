@@ -159,3 +159,14 @@ footer{
   border-color: var(--accent);
   color: #0B0908;
 }
+
+/* Touch: the footer links are 18px tall; an invisible hit area takes them to
+   44px without moving anything (9px each side stays inside the 20px gap) */
+@media (pointer: coarse){
+  .footer-links a{ position: relative; }
+  .footer-links a::after{
+    content: "";
+    position: absolute;
+    inset: -13px -9px;
+  }
+}
