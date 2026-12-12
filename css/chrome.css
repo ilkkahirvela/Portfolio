@@ -86,7 +86,7 @@ body.has-chrome{
   position: fixed;
   right: 16px;
   bottom: 116px; /* clear the back-to-top button (44px tall at bottom:60px) */
-  z-index: 1300;
+  z-index: 5100; /* above the lightbox (5000): opening a gallery earns one */
 
   display: flex;
   flex-direction: column;
