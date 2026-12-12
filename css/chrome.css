@@ -295,7 +295,9 @@ body.crt-flash .crt-scanlines{
   background: repeating-linear-gradient(to bottom, rgba(255,180,84,0.14) 0 1px, transparent 1px 3px);
 }
 
-/* NOW LOADING wipe: internal navigation transition */
+/* NOW LOADING screen: only shown when the next page is slow to arrive (see
+   loading() in hud.js). It fades rather than slides, because the new page can
+   replace it at any moment and a half-finished fade still looks deliberate. */
 .load-wipe{
   position: fixed;
   inset: 0;
@@ -306,12 +308,12 @@ body.crt-flash .crt-scanlines{
   justify-content: center;
 
   background: #070605;
-  transform: translateY(100%);
-  transition: transform 0.26s cubic-bezier(0.5, 0, 0.2, 1);
+  opacity: 0;
+  transition: opacity 0.18s ease;
 }
 
 .load-wipe.in{
-  transform: translateY(0);
+  opacity: 1;
 }
 
 .load-inner{
@@ -348,9 +350,11 @@ body.crt-flash .crt-scanlines{
   height: 100%;
   width: 0%;
   background: var(--accent);
-  transition: width 0.3s ease-in;
+  /* The real progress is unknown: ease toward 90% and wait there, like a
+     browser's own loading bar */
+  transition: width 2s cubic-bezier(0.15, 0.6, 0.3, 1);
 }
 
 .load-wipe.in .load-bar i{
-  width: 100%;
+  width: 90%;
 }

@@ -288,9 +288,8 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
   });
   grid.addEventListener("click", (e) => {
     if (dragMoved) {
-      // Stop propagation too: preventDefault only cancels the anchor's native
-      // navigation, but the global page-transition handler navigates via
-      // location.href and would otherwise still open the card after a drag.
+      // preventDefault cancels the card's navigation; stopping propagation
+      // keeps the click away from every other handler too
       e.preventDefault();
       e.stopPropagation();
       dragMoved = false;
@@ -852,10 +851,9 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
   });
 });
 
-// Page exit transition for internal navigation
+// Back/forward cache restores
 window.addEventListener("pageshow", e => {
-  document.body.classList.remove("page-exit");
-  // bfcache restore can resurrect a mid-navigation loading wipe
+  // a restored page can still hold the loading screen it showed on the way out
   document.querySelectorAll(".load-wipe").forEach(el => el.remove());
   if (e.persisted) {
     // bfcache restore: CSS animations have already played, so force-restart them
@@ -882,10 +880,12 @@ window.addEventListener("pageshow", e => {
   }
 });
 
+// Internal links navigate natively and at once (the fade between pages is a
+// view transition, set up in each page's <head>). This only arms the HUD's loading
+// screen, which shows up if the next page is slow to arrive.
 document.addEventListener("click", e => {
-  if (REDUCED_MOTION) return; // navigate natively, no exit transition
   // Ctrl/Cmd/Shift/Alt-click and non-left buttons mean "new tab/window" or
-  // similar: leave those to the browser
+  // similar: those don't leave this page
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const link = e.target.closest("a[href]");
   if (!link) return;
@@ -898,24 +898,22 @@ document.addEventListener("click", e => {
     link.getAttribute("target") === "_blank" ||
     link.getAttribute("aria-disabled") === "true"
   ) return;
-  e.preventDefault();
 
-  // NOW LOADING wipe with a destination label; falls back to the old fade
-  if (window.HUD?.loading) {
-    let label = link.dataset.loadingLabel || "";
-    const card = link.closest(".level-card");
-    if (!label && card) {
-      const world = card.querySelector(".level-num")?.textContent.split("·")[0].trim() || "";
-      const title = card.querySelector(".level-title")?.textContent.trim() || "";
-      label = [world, title].filter(Boolean).join(" · ");
-    } else if (!label && /index\.html|^\.?\/?$/.test(href.split("#")[0])) {
-      label = "Level Select";
-    }
-    window.HUD.loading(label, () => { window.location.href = href; });
-  } else {
-    document.body.classList.add("page-exit");
-    setTimeout(() => { window.location.href = href; }, 130);
+  // NOW LOADING screen with a destination label
+  let label = link.dataset.loadingLabel || "";
+  const card = link.closest(".level-card");
+  if (!label && card) {
+    const world = card.querySelector(".level-num")?.textContent.split("·")[0].trim() || "";
+    const title = card.querySelector(".level-title")?.textContent.trim() || "";
+    label = [world, title].filter(Boolean).join(" · ");
+  } else if (!label && /index\.html|^\.?\/?$/.test(href.split("#")[0])) {
+    label = "Level Select";
   }
+  // after the click has finished dispatching, so a later handler that cancels
+  // the navigation (preventDefault) also cancels the loading screen
+  setTimeout(() => {
+    if (!e.defaultPrevented) window.HUD?.loading(label);
+  }, 0);
 });
 
 // Active nav section highlighting

@@ -34,6 +34,14 @@
     <!-- The one script a project page needs that this page doesn't load:
          fetch it at low priority so opening a card doesn't wait on it -->
     <link rel="prefetch" href="projectPage.js">
+    <!-- Fade between pages (cross-document view transition). Inline, not in
+         css/: the browser decides whether to fade while this page is still
+         loading, and a stylesheet that is still on its way counts as no. -->
+    <style>
+      @view-transition{ navigation: auto; }
+      ::view-transition-old(root), ::view-transition-new(root){ animation-duration: 0.2s; }
+      @media (prefers-reduced-motion: reduce){ @view-transition{ navigation: none; } }
+    </style>
 </head>
 <body>
     <!-- First visit of a session: the boot overlay goes in before any content

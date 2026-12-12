@@ -98,9 +98,21 @@
     toast(name, pts);
   }
 
-  // NOW LOADING wipe for internal navigation (caller navigates in the callback)
-  function loading(label, done) {
-    if (REDUCED) { done(); return; }
+  // NOW LOADING screen for internal navigation. The browser is already loading
+  // the next page when this is called; the screen only appears if that takes
+  // longer than LOADING_DELAY, so fast page changes stay instant and slow ones
+  // still show that something is happening.
+  const LOADING_DELAY = 300;
+  let loadingTimer = 0;
+  function loading(label) {
+    clearTimeout(loadingTimer);
+    loadingTimer = setTimeout(() => showLoading(label), LOADING_DELAY);
+  }
+  // A page put in the back/forward cache freezes its timers: without this, a
+  // pending timer would fire on return and cover the restored page
+  window.addEventListener("pagehide", () => clearTimeout(loadingTimer));
+
+  function showLoading(label) {
     const wipe = document.createElement("div");
     wipe.className = "load-wipe";
     wipe.setAttribute("aria-hidden", "true");
@@ -119,7 +131,6 @@
     wipe.appendChild(inner);
     document.body.appendChild(wipe);
     requestAnimationFrame(() => requestAnimationFrame(() => wipe.classList.add("in")));
-    setTimeout(done, 380);
   }
 
   // Screens can rename their HUD label (the continue screen follows its own

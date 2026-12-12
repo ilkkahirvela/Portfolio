@@ -46,12 +46,6 @@ body{
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-
-  transition: opacity 0.12s ease;
-}
-
-body.page-exit{
-  opacity: 0;
 }
 
 ::selection{

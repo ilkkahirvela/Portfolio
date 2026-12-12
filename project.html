@@ -33,6 +33,14 @@
   <link rel="stylesheet" href="css/lightbox.css" />
   <link rel="stylesheet" href="css/motion.css" />
   <link rel="stylesheet" href="css/chrome.css" />
+  <!-- Fade between pages (cross-document view transition). Inline, not in
+       css/: the browser decides whether to fade while this page is still
+       loading, and a stylesheet that is still on its way counts as no. -->
+  <style>
+    @view-transition{ navigation: auto; }
+    ::view-transition-old(root), ::view-transition-new(root){ animation-duration: 0.2s; }
+    @media (prefers-reduced-motion: reduce){ @view-transition{ navigation: none; } }
+  </style>
 </head>
 
 <body>
