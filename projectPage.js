@@ -193,21 +193,45 @@ if (elLinks) {
       const [hintW, hintH] = portrait ? [360, 640] : [640, 360];
 
       // Entries are either a plain src string, or { thumb, full, still } where
-      // the rail <img> loads the thumb and the lightbox (anchor href) gets the
-      // full. `still` is a static frame used in place of an animated thumb when
-      // the visitor prefers reduced motion.
+      // the rail shows the thumb and the lightbox (anchor href) gets the full.
+      // A clip's thumb is a small muted mp4 (several times lighter than an
+      // animated image), with `still` as its poster; reduced motion gets the
+      // still as a plain image instead.
+      const isClip = src => /\.(mp4|webm)(\?.*)?$/i.test(src || "");
       elGallery.innerHTML = gallery.map((item, i) => {
         const full = typeof item === "string" ? item : item.full;
-        const thumb = (reduceMotion && item.still)
-          || (typeof item === "string" ? item : item.thumb)
-          || full;
+        const thumb = (typeof item === "string" ? item : item.thumb) || full;
         const alt = `${project.title || "Project"} Screenshot ${i + 1}`;
+        const media = isClip(thumb) && !reduceMotion
+          ? `<video data-src="${escapeAttr(thumb)}"${item.still ? ` data-poster="${escapeAttr(item.still)}"` : ""} aria-label="${escapeAttr(alt)}" width="${hintW}" height="${hintH}" muted loop playsinline preload="none"></video>`
+          : `<img src="${escapeAttr((isClip(thumb) || reduceMotion) && item.still ? item.still : thumb)}" alt="${escapeAttr(alt)}" width="${hintW}" height="${hintH}" loading="lazy" decoding="async" />`;
         return `
           <a class="gallery-item" href="${escapeAttr(full)}" target="_blank" rel="noopener">
-            <img src="${escapeAttr(thumb)}" alt="${escapeAttr(alt)}" width="${hintW}" height="${hintH}" loading="lazy" decoding="async" />
+            ${media}
           </a>
         `;
       }).join("");
+
+      // Clips load (poster and video) only as they near the screen, play
+      // while visible, and pause when scrolled away
+      const clips = elGallery.querySelectorAll("video[data-src]");
+      if (clips.length) {
+        const obs = new IntersectionObserver(entries => {
+          entries.forEach(({ target: v, isIntersecting }) => {
+            if (isIntersecting) {
+              if (!v.src) {
+                if (v.dataset.poster) v.poster = v.dataset.poster;
+                v.src = v.dataset.src;
+                v.muted = true;
+              }
+              v.play().catch(() => {});
+            } else if (v.src) {
+              v.pause();
+            }
+          });
+        }, { rootMargin: "200px 0px" });
+        clips.forEach(v => obs.observe(v));
+      }
     }
   }
 

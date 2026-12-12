@@ -91,8 +91,8 @@ const PROJECTS = [
         }
       ],
       gallery: [
-        { thumb: "media/coinflippa/clip-round.webp", full: "media/coinflippa/clip-round.mp4", still: "media/coinflippa/clip-round-still.webp" },
-        { thumb: "media/coinflippa/clip-customize.webp", full: "media/coinflippa/clip-customize.mp4", still: "media/coinflippa/clip-customize-still.webp" },
+        { thumb: "media/coinflippa/clip-round-thumb.mp4", full: "media/coinflippa/clip-round.mp4", still: "media/coinflippa/clip-round-still.webp" },
+        { thumb: "media/coinflippa/clip-customize-thumb.mp4", full: "media/coinflippa/clip-customize.mp4", still: "media/coinflippa/clip-customize-still.webp" },
         { thumb: "media/coinflippa/main-menu-thumb.webp", full: "media/coinflippa/main-menu.webp" },
         { thumb: "media/coinflippa/round-survived-thumb.webp", full: "media/coinflippa/round-survived.webp" },
         { thumb: "media/coinflippa/game-over-thumb.webp", full: "media/coinflippa/game-over.webp" },
@@ -201,8 +201,8 @@ const PROJECTS = [
         }
       ],
       gallery: [
-        { thumb: "media/kindling/clip-bloom.webp", full: "media/kindling/clip-bloom.mp4", still: "media/kindling/clip-bloom-still.webp" },
-        { thumb: "media/kindling/clip-ray-puzzle.webp", full: "media/kindling/clip-ray-puzzle.mp4", still: "media/kindling/clip-ray-puzzle-still.webp" },
+        { thumb: "media/kindling/clip-bloom-thumb.mp4", full: "media/kindling/clip-bloom.mp4", still: "media/kindling/clip-bloom-still.webp" },
+        { thumb: "media/kindling/clip-ray-puzzle-thumb.mp4", full: "media/kindling/clip-ray-puzzle.mp4", still: "media/kindling/clip-ray-puzzle-still.webp" },
         { thumb: "media/kindling/ruins-kindle-thumb.webp", full: "media/kindling/ruins-kindle.webp" },
         { thumb: "media/kindling/ray-puzzle-thumb.webp", full: "media/kindling/ray-puzzle.webp" },
         { thumb: "media/kindling/restored-thumb.webp", full: "media/kindling/restored.webp" },
@@ -370,8 +370,8 @@ const PROJECTS = [
         }
       ],
       gallery: [
-        { thumb: "media/y2kentity/clip-purple.webp", full: "media/y2kentity/clip-purple.mp4", still: "media/y2kentity/clip-purple-still.webp" },
-        { thumb: "media/y2kentity/clip-forest.webp", full: "media/y2kentity/clip-forest.mp4", still: "media/y2kentity/clip-forest-still.webp" },
+        { thumb: "media/y2kentity/clip-purple-thumb.mp4", full: "media/y2kentity/clip-purple.mp4", still: "media/y2kentity/clip-purple-still.webp" },
+        { thumb: "media/y2kentity/clip-forest-thumb.mp4", full: "media/y2kentity/clip-forest.mp4", still: "media/y2kentity/clip-forest-still.webp" },
         { thumb: "media/y2kentity/targeting-ui-thumb.webp", full: "media/y2kentity/targeting-ui.webp" },
         { thumb: "media/y2kentity/ability-menu-thumb.webp", full: "media/y2kentity/ability-menu.webp" },
         { thumb: "media/y2kentity/gameplay-thumb.webp", full: "media/y2kentity/gameplay.webp" }
@@ -488,7 +488,7 @@ const PROJECTS = [
         }
       ],
       gallery: [
-        { thumb: "media/viridianland/clip-gameplay.webp", full: "media/viridianland/clip-gameplay.mp4", still: "media/viridianland/clip-gameplay-still.webp" },
+        { thumb: "media/viridianland/clip-gameplay-thumb.mp4", full: "media/viridianland/clip-gameplay.mp4", still: "media/viridianland/clip-gameplay-still.webp" },
         { thumb: "media/viridianland/main-menu-thumb.webp", full: "media/viridianland/main-menu.webp" },
         { thumb: "media/viridianland/gameplay-thumb.webp", full: "media/viridianland/gameplay.webp" },
         { thumb: "media/viridianland/pause-menu-thumb.webp", full: "media/viridianland/pause-menu.webp" }

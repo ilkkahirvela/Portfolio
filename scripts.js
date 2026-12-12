@@ -951,7 +951,8 @@ const onScrollFrame = (() => {
 
   function setImage(i) {
     const src = sources[i];
-    const alt = galleryLinks[i]?.querySelector("img")?.alt || "Gallery image";
+    const thumbEl = galleryLinks[i]?.querySelector("img, video");
+    const alt = thumbEl?.alt || thumbEl?.getAttribute("aria-label") || "Gallery image";
     if (videoEl && isVideo(src)) {
       imgEl.hidden = true;
       imgEl.removeAttribute("src");
