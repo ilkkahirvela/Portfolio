@@ -791,7 +791,7 @@ body:has(#about) main{
 }
 
 @media (hover: hover){
-  a.level-nav__slot:hover{
+  #project-details a.level-nav__slot:hover{
     outline: none;
     border-color: rgba(255,180,84,0.55);
     background: rgba(255,180,84,0.05);
@@ -799,12 +799,12 @@ body:has(#about) main{
     box-shadow: 0 10px 30px rgba(0,0,0,0.35), 0 0 22px rgba(255,180,84,0.10);
   }
 }
-a.level-nav__slot.is-pressed{
+#project-details a.level-nav__slot.is-pressed{
   border-color: rgba(255,180,84,0.55);
   background: rgba(255,180,84,0.05);
   transform: scale(0.98);
 }
-a.level-nav__slot:focus-visible{
+#project-details a.level-nav__slot:focus-visible{
   outline: none;
   border-color: rgba(255,180,84,0.55);
   background: rgba(255,180,84,0.05);
@@ -837,38 +837,38 @@ a.level-nav__slot:focus-visible{
 
 /* Hover/focus: label lights up and the arrow slides toward its level */
 @media (hover: hover){
-  a.level-nav__slot:hover .level-nav__dir{
+  #project-details a.level-nav__slot:hover .level-nav__dir{
     text-shadow: 0 0 10px rgba(255,180,84,0.45);
   }
 }
-a.level-nav__slot.is-pressed .level-nav__dir{
+#project-details a.level-nav__slot.is-pressed .level-nav__dir{
   text-shadow: 0 0 10px rgba(255,180,84,0.45);
 }
-a.level-nav__slot:focus-visible .level-nav__dir{
+#project-details a.level-nav__slot:focus-visible .level-nav__dir{
   text-shadow: 0 0 10px rgba(255,180,84,0.45);
 }
 
 @media (hover: hover){
-  a.level-nav__slot--prev:hover .level-nav__arrow{
+  #project-details a.level-nav__slot--prev:hover .level-nav__arrow{
     transform: translate(-4px, var(--arrow-nudge-tight));
   }
 }
-a.level-nav__slot--prev.is-pressed .level-nav__arrow{
+#project-details a.level-nav__slot--prev.is-pressed .level-nav__arrow{
   transform: translate(-4px, var(--arrow-nudge-tight));
 }
-a.level-nav__slot--prev:focus-visible .level-nav__arrow{
+#project-details a.level-nav__slot--prev:focus-visible .level-nav__arrow{
   transform: translate(-4px, var(--arrow-nudge-tight));
 }
 
 @media (hover: hover){
-  a.level-nav__slot--next:hover .level-nav__arrow{
+  #project-details a.level-nav__slot--next:hover .level-nav__arrow{
     transform: translate(4px, var(--arrow-nudge-tight));
   }
 }
-a.level-nav__slot--next.is-pressed .level-nav__arrow{
+#project-details a.level-nav__slot--next.is-pressed .level-nav__arrow{
   transform: translate(4px, var(--arrow-nudge-tight));
 }
-a.level-nav__slot--next:focus-visible .level-nav__arrow{
+#project-details a.level-nav__slot--next:focus-visible .level-nav__arrow{
   transform: translate(4px, var(--arrow-nudge-tight));
 }
 
