@@ -30,12 +30,21 @@
   document.body.append(scanlines, bar, toasts);
 
   // Score and toasts (the score persists across visits)
-  const stored = (() => {
-    try { return JSON.parse(localStorage.getItem("ih-hud")) || null; }
-    catch { return null; }
-  })();
-  let score = Number(stored?.score) || 0;
-  const unlocked = new Set(Array.isArray(stored?.unlocked) ? stored.unlocked : []);
+  let score = 0;
+  const unlocked = new Set();
+  // Read (or re-read) the stored score. Re-read whenever this page may be
+  // stale: back/forward restores a page from memory as it was, so without
+  // this an achievement earned on another page was missing here, and the next
+  // save from this page wrote over it.
+  function load() {
+    let stored = null;
+    try { stored = JSON.parse(localStorage.getItem("ih-hud")) || null; }
+    catch { /* storage unavailable: start empty */ }
+    score = Number(stored?.score) || 0;
+    unlocked.clear();
+    if (Array.isArray(stored?.unlocked)) stored.unlocked.forEach(k => unlocked.add(k));
+  }
+  load();
 
   function save() {
     try { localStorage.setItem("ih-hud", JSON.stringify({ score, unlocked: [...unlocked] })); }
@@ -44,6 +53,13 @@
 
   const scoreEl = bar.querySelector(".hud-score b");
   scoreEl.textContent = String(score).padStart(6, "0");
+
+  function reload() {
+    load();
+    scoreEl.textContent = String(score).padStart(6, "0");
+  }
+  window.addEventListener("pageshow", e => { if (e.persisted) reload(); });
+  window.addEventListener("storage", e => { if (e.key === "ih-hud" || e.key === null) reload(); });   // other tabs
 
   function addScore(n) {
     const from = score;
