@@ -218,6 +218,11 @@
     border-color: var(--accent);
   }
 }
+.contact-btn.is-pressed{
+  background: var(--accent);
+  color: #0B0908;
+  border-color: var(--accent);
+}
 
 /* Brand color lives on the icon at rest (main-branch palette); email stays
    amber. All flip to neutral dark when the button fills amber on hover. */
@@ -227,6 +232,7 @@
 @media (hover: hover){
   .contact-btn:hover svg{ color: #0B0908; }
 }
+.contact-btn.is-pressed svg{ color: #0B0908; }
 
 button.contact-btn{
   cursor: pointer;
@@ -348,4 +354,8 @@ button.contact-btn{
     background: rgba(255,180,84,0.10);
     color: var(--accent);
   }
+}
+.email-popover__item.is-pressed{
+  background: rgba(255,180,84,0.10);
+  color: var(--accent);
 }

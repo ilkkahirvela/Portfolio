@@ -101,18 +101,12 @@ header nav ul li a,
   font-family: var(--mono);
 }
 
-/* Touch: no blue tap flash; instead the tapped control dims briefly while
-   pressed (hover styles only apply on devices that can hover, so nothing
-   stays lit after a tap) */
+/* Touch: no blue tap flash. Hover styles only apply on devices that can
+   hover, so nothing stays lit after a tap; instead a pressed control takes
+   its hover look through .is-pressed (set by scripts.js, styled next to each
+   :hover rule), with boxes pressing in slightly rather than lifting. */
 html{
   -webkit-tap-highlight-color: transparent;
-}
-
-@media (hover: none){
-  a:active,
-  button:active{
-    opacity: 0.7;
-  }
 }
 
 /* Hints with two wordings (index.html): keys and mouse by default, touch
@@ -219,6 +213,9 @@ header nav ul li a::before{
     color: var(--accent);
   }
 }
+header nav ul li a.is-pressed{
+  color: var(--accent);
+}
 header nav ul li a:focus-visible,
 header nav ul li a.active{
   color: var(--accent);
@@ -229,6 +226,10 @@ header nav ul li a.active{
     opacity: 1;
     transform: translate(0, var(--arrow-nudge-cursor));
   }
+}
+header nav ul li a.is-pressed::before{
+  opacity: 1;
+  transform: translate(0, var(--arrow-nudge-cursor));
 }
 header nav ul li a:focus-visible::before,
 header nav ul li a.active::before{

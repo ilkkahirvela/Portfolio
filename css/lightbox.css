@@ -103,6 +103,12 @@
     transform: scale(1.08);
   }
 }
+.lightbox__close.is-pressed{
+  background: var(--accent);
+  color: #0B0908;
+  border-color: var(--accent);
+  transform: scale(0.92);
+}
 
 /* Navigation */
 .lightbox__nav{
@@ -133,6 +139,11 @@
     border-color: var(--accent);
     color: #0B0908;
   }
+}
+.lightbox__nav.is-pressed{
+  background: var(--accent);
+  color: #0B0908;
+  border-color: var(--accent);
 }
 
 /* Pinned to the viewport overlay (not the image frame) so their position

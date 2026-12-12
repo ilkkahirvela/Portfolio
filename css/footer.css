@@ -52,6 +52,9 @@ footer{
     color: var(--accent);
   }
 }
+.footer-links a.is-pressed{
+  color: var(--accent);
+}
 .footer-links a:focus-visible{
   color: var(--accent);
 }
@@ -164,6 +167,11 @@ footer{
     border-color: var(--accent);
     color: #0B0908;
   }
+}
+.back-to-top.is-pressed{
+  background: var(--accent);
+  color: #0B0908;
+  border-color: var(--accent);
 }
 
 /* Touch: the footer links are 18px tall; an invisible hit area takes them to

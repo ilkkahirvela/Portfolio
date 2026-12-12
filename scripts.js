@@ -732,6 +732,87 @@ scrambleText(document.querySelector('#pTitle'));
   });
 })();
 
+// Touch press feedback: while a finger is on a link or button it gets
+// .is-pressed, which each CSS file styles like that control's hover (hover
+// itself only applies on devices that can hover). The class waits a moment
+// before going on, so a swipe that happens to start on a control doesn't flash
+// it, and a quick tap still shows it briefly before it fades out.
+(() => {
+  const PRESSABLE = 'a[href], button:not(:disabled)';
+  const DELAY = 70;      // ms a touch must rest before it shows as a press
+  const MIN_SHOW = 140;  // ms a quick tap's press stays visible
+  const SLOP = 10;       // px of finger travel that turns a press into a swipe
+
+  let pressed = null;    // control under the finger
+  let shownAt = 0;
+  let showTimer = 0;
+  let x0 = 0, y0 = 0;
+  let releasing = null;  // { el, timer } of a press that is fading out
+
+  const show = el => {
+    // A card's finished entrance would override the press transform (see
+    // hover-ready in css/projects.css), so retire it first, as hover does
+    if (el.classList.contains('project-card') && !el.classList.contains('hover-ready') &&
+        !el.getAnimations().some(a => a.animationName && a.playState === 'running')) {
+      el.classList.add('hover-ready');
+    }
+    el.classList.add('is-pressed');
+    shownAt = performance.now();
+  };
+
+  const finishRelease = () => {
+    if (!releasing) return;
+    clearTimeout(releasing.timer);
+    releasing.el.classList.remove('is-pressed');
+    releasing = null;
+  };
+
+  // the touch turned into a scroll, or the browser took it over
+  const cancel = () => {
+    clearTimeout(showTimer);
+    pressed?.classList.remove('is-pressed');
+    pressed = null;
+  };
+
+  document.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'touch' || !e.isPrimary) return;
+    cancel();
+    finishRelease();
+    const el = e.target.closest(PRESSABLE);
+    if (!el) return;
+    pressed = el;
+    shownAt = 0;
+    x0 = e.clientX;
+    y0 = e.clientY;
+    showTimer = setTimeout(() => show(el), DELAY);
+  }, { passive: true });
+
+  document.addEventListener('pointermove', e => {
+    if (!pressed || e.pointerType !== 'touch' || !e.isPrimary) return;
+    if (Math.hypot(e.clientX - x0, e.clientY - y0) > SLOP) cancel();
+  }, { passive: true });
+
+  document.addEventListener('pointerup', e => {
+    if (!pressed || e.pointerType !== 'touch' || !e.isPrimary) return;
+    clearTimeout(showTimer);
+    const el = pressed;
+    pressed = null;
+    if (!shownAt) show(el);
+    const left = Math.max(0, MIN_SHOW - (performance.now() - shownAt));
+    releasing = { el, timer: setTimeout(finishRelease, left) };
+  }, { passive: true });
+
+  document.addEventListener('pointercancel', cancel, { passive: true });
+
+  // a page restored from the back/forward cache may have frozen mid-press
+  window.addEventListener('pageshow', e => {
+    if (!e.persisted) return;
+    cancel();
+    finishRelease();
+    document.querySelectorAll('.is-pressed').forEach(el => el.classList.remove('is-pressed'));
+  });
+})();
+
 // Shared scroll animation
 function animateScrollTo(targetY, duration = 480) {
   if (REDUCED_MOTION) {
