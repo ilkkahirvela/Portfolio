@@ -90,10 +90,12 @@ body:has(#about) main{
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
-#project-details .back-link:hover{
-  background: var(--accent);
-  color: #0B0908;
-  border-color: var(--accent);
+@media (hover: hover){
+  #project-details .back-link:hover{
+    background: var(--accent);
+    color: #0B0908;
+    border-color: var(--accent);
+  }
 }
 
 /* Layout */
@@ -388,7 +390,11 @@ body:has(#about) main{
   text-decoration: none;
 }
 
-#project-details .project-index a:hover,
+@media (hover: hover){
+  #project-details .project-index a:hover{
+    text-decoration: underline;
+  }
+}
 #project-details .project-index a:focus-visible{
   text-decoration: underline;
 }
@@ -455,14 +461,18 @@ body:has(#about) main{
 #project-details .btn-trailer .btn-icon{ color: #B97EE8; }
 #project-details .btn-github .btn-icon{ color: #0FBF3E; }
 
-#project-details .btn:hover{
-  background: var(--accent);
-  color: #0B0908;
-  border-color: var(--accent);
+@media (hover: hover){
+  #project-details .btn:hover{
+    background: var(--accent);
+    color: #0B0908;
+    border-color: var(--accent);
+  }
 }
 
-#project-details .btn:hover .btn-icon{
-  color: #0B0908;
+@media (hover: hover){
+  #project-details .btn:hover .btn-icon{
+    color: #0B0908;
+  }
 }
 
 /* Arcade arrow glyphs. Two things kept deliberately consistent site-wide:
@@ -552,10 +562,12 @@ body:has(#about) main{
     box-shadow 0.12s ease;
 }
 
-#project-details .gallery-item:hover{
-  transform: translateY(-2px);
-  border-color: rgba(255,180,84,0.55);
-  box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+@media (hover: hover){
+  #project-details .gallery-item:hover{
+    transform: translateY(-2px);
+    border-color: rgba(255,180,84,0.55);
+    box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+  }
 }
 
 #project-details .gallery-item img,
@@ -652,7 +664,14 @@ body:has(#about) main{
   pointer-events: none;
 }
 
-#project-details .body-pixelart:hover .pixel-art__caption,
+@media (hover: hover){
+  #project-details .body-pixelart:hover .pixel-art__caption{
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    transition: opacity 0.14s ease, transform 0.14s ease;
+  }
+}
 #project-details .body-pixelart:focus .pixel-art__caption,
 #project-details .body-pixelart:focus-within .pixel-art__caption{
   opacity: 1;
@@ -750,7 +769,15 @@ body:has(#about) main{
   align-items: flex-end;
 }
 
-a.level-nav__slot:hover,
+@media (hover: hover){
+  a.level-nav__slot:hover{
+    outline: none;
+    border-color: rgba(255,180,84,0.55);
+    background: rgba(255,180,84,0.05);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35), 0 0 22px rgba(255,180,84,0.10);
+  }
+}
 a.level-nav__slot:focus-visible{
   outline: none;
   border-color: rgba(255,180,84,0.55);
@@ -783,17 +810,29 @@ a.level-nav__slot:focus-visible{
 }
 
 /* Hover/focus: label lights up and the arrow slides toward its level */
-a.level-nav__slot:hover .level-nav__dir,
+@media (hover: hover){
+  a.level-nav__slot:hover .level-nav__dir{
+    text-shadow: 0 0 10px rgba(255,180,84,0.45);
+  }
+}
 a.level-nav__slot:focus-visible .level-nav__dir{
   text-shadow: 0 0 10px rgba(255,180,84,0.45);
 }
 
-a.level-nav__slot--prev:hover .level-nav__arrow,
+@media (hover: hover){
+  a.level-nav__slot--prev:hover .level-nav__arrow{
+    transform: translate(-4px, var(--arrow-nudge-tight));
+  }
+}
 a.level-nav__slot--prev:focus-visible .level-nav__arrow{
   transform: translate(-4px, var(--arrow-nudge-tight));
 }
 
-a.level-nav__slot--next:hover .level-nav__arrow,
+@media (hover: hover){
+  a.level-nav__slot--next:hover .level-nav__arrow{
+    transform: translate(4px, var(--arrow-nudge-tight));
+  }
+}
 a.level-nav__slot--next:focus-visible .level-nav__arrow{
   transform: translate(4px, var(--arrow-nudge-tight));
 }

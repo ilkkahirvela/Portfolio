@@ -211,10 +211,12 @@
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
-.contact-btn:hover{
-  background: var(--accent);
-  color: #0B0908;
-  border-color: var(--accent);
+@media (hover: hover){
+  .contact-btn:hover{
+    background: var(--accent);
+    color: #0B0908;
+    border-color: var(--accent);
+  }
 }
 
 /* Brand color lives on the icon at rest (main-branch palette); email stays
@@ -222,7 +224,9 @@
 .contact-btn svg{ color: var(--accent); transition: color 0.15s ease; }
 .contact-btn--itch svg{ color: #fa5c5c; }
 .contact-btn--secondary svg{ color: #0FBF3E; }
-.contact-btn:hover svg{ color: #0B0908; }
+@media (hover: hover){
+  .contact-btn:hover svg{ color: #0B0908; }
+}
 
 button.contact-btn{
   cursor: pointer;
@@ -233,13 +237,23 @@ button.contact-btn{
 }
 
 /* Keep trigger styled as hovered while popover is open */
-.email-wrap:hover .email-trigger,
+@media (hover: hover){
+  .email-wrap:hover .email-trigger{
+    background: var(--accent);
+    color: #0B0908;
+    border-color: var(--accent);
+  }
+}
 .email-wrap:focus-within .email-trigger{
   background: var(--accent);
   color: #0B0908;
   border-color: var(--accent);
 }
-.email-wrap:hover .email-trigger svg,
+@media (hover: hover){
+  .email-wrap:hover .email-trigger svg{
+    color: #0B0908;
+  }
+}
 .email-wrap:focus-within .email-trigger svg{
   color: #0B0908;
 }
@@ -285,7 +299,15 @@ button.contact-btn{
   transition: opacity 0.15s ease, transform 0.15s ease, visibility 0s linear 0.15s;
 }
 
-.email-wrap:hover .email-popover,
+@media (hover: hover){
+  .email-wrap:hover .email-popover{
+    opacity: 1;
+    pointer-events: all;
+    transform: translateY(0);
+    visibility: visible;
+    transition-delay: 0s;
+  }
+}
 .email-wrap:focus-within .email-popover,
 .email-wrap.is-open .email-popover{
   opacity: 1;
@@ -321,7 +343,9 @@ button.contact-btn{
   border-bottom: none;
 }
 
-.email-popover__item:hover{
-  background: rgba(255,180,84,0.10);
-  color: var(--accent);
+@media (hover: hover){
+  .email-popover__item:hover{
+    background: rgba(255,180,84,0.10);
+    color: var(--accent);
+  }
 }

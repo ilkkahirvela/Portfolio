@@ -68,12 +68,21 @@
   transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
-.title-menu a:hover,
+@media (hover: hover){
+  .title-menu a:hover{
+    color: var(--accent);
+  }
+}
 .title-menu a:focus-visible{
   color: var(--accent);
 }
 
-.title-menu a:hover::before,
+@media (hover: hover){
+  .title-menu a:hover::before{
+    opacity: 1;
+    transform: translate(0, var(--arrow-nudge-cursor));
+  }
+}
 .title-menu a:focus-visible::before{
   opacity: 1;
   transform: translate(0, var(--arrow-nudge-cursor));

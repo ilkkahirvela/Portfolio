@@ -137,10 +137,12 @@
   transition: transform 0.12s ease, border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
 }
 
-.filter-chip:hover{
-  transform: translateY(-1px);
-  border-color: rgba(255,180,84,0.55);
-  color: var(--accent);
+@media (hover: hover){
+  .filter-chip:hover{
+    transform: translateY(-1px);
+    border-color: rgba(255,180,84,0.55);
+    color: var(--accent);
+  }
 }
 
 .filter-chip.active{
@@ -204,8 +206,10 @@
   transition: background 0.15s ease;
 }
 
-.strip-scrollbar:hover i{
-  background: rgba(255,180,84,0.55);
+@media (hover: hover){
+  .strip-scrollbar:hover i{
+    background: rgba(255,180,84,0.55);
+  }
 }
 
 .strip-scrollbar.hidden,
@@ -253,10 +257,12 @@
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.level-card:hover{
-  transform: translateY(-5px);
-  border-color: rgba(255,180,84,0.55);
-  box-shadow: 0 9px 26px rgba(0,0,0,0.5), 0 0 20px rgba(255,180,84,0.09);
+@media (hover: hover){
+  .level-card:hover{
+    transform: translateY(-5px);
+    border-color: rgba(255,180,84,0.55);
+    box-shadow: 0 9px 26px rgba(0,0,0,0.5), 0 0 20px rgba(255,180,84,0.09);
+  }
 }
 
 .level-card:focus-visible{
@@ -321,9 +327,11 @@
 /* Parallax: the art drifts against the cursor (scripts.js sets --art-x/y),
    scaled up enough that its edges never show. Only the art moves, so the
    card's text stays crisp. */
-.level-card:hover .level-art-img{
-  transform: translate(var(--art-x, 0px), var(--art-y, 0px)) scale(1.06);
-  transition: transform 0.25s ease-out;
+@media (hover: hover){
+  .level-card:hover .level-art-img{
+    transform: translate(var(--art-x, 0px), var(--art-y, 0px)) scale(1.06);
+    transition: transform 0.25s ease-out;
+  }
 }
 
 /* No-image animated gradient */
@@ -483,7 +491,12 @@
   transition: opacity 0.18s ease, transform 0.18s ease;
 }
 
-.level-card:hover .level-enter,
+@media (hover: hover){
+  .level-card:hover .level-enter{
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
 .level-card:focus-visible .level-enter{
   opacity: 1;
   transform: translateX(0);

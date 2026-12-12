@@ -47,7 +47,11 @@ footer{
   transition: color 0.14s ease;
 }
 
-.footer-links a:hover,
+@media (hover: hover){
+  .footer-links a:hover{
+    color: var(--accent);
+  }
+}
 .footer-links a:focus-visible{
   color: var(--accent);
 }
@@ -154,10 +158,12 @@ footer{
 }
 
 /* Same amber-fill flip as the arcade buttons */
-.back-to-top:hover{
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #0B0908;
+@media (hover: hover){
+  .back-to-top:hover{
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0B0908;
+  }
 }
 
 /* Touch: the footer links are 18px tall; an invisible hit area takes them to

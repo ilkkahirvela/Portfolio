@@ -101,6 +101,20 @@ header nav ul li a,
   font-family: var(--mono);
 }
 
+/* Touch: no blue tap flash; instead the tapped control dims briefly while
+   pressed (hover styles only apply on devices that can hover, so nothing
+   stays lit after a tap) */
+html{
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: none){
+  a:active,
+  button:active{
+    opacity: 0.7;
+  }
+}
+
 /* Hints with two wordings (index.html): keys and mouse by default, touch
    wording on devices that can't hover */
 .hint-touch{ display: none; }
@@ -200,13 +214,22 @@ header nav ul li a::before{
   transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
-header nav ul li a:hover,
+@media (hover: hover){
+  header nav ul li a:hover{
+    color: var(--accent);
+  }
+}
 header nav ul li a:focus-visible,
 header nav ul li a.active{
   color: var(--accent);
 }
 
-header nav ul li a:hover::before,
+@media (hover: hover){
+  header nav ul li a:hover::before{
+    opacity: 1;
+    transform: translate(0, var(--arrow-nudge-cursor));
+  }
+}
 header nav ul li a:focus-visible::before,
 header nav ul li a.active::before{
   opacity: 1;
