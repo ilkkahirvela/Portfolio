@@ -53,11 +53,11 @@
   animation-delay: 0s;
 }
 
-/* Hover tilt drives the transform inline, and a finished entrance (fill: both)
-   would keep overriding it, so the tilt retires the entrance with this class.
+/* A finished entrance (fill: both) would keep overriding the hover lift's
+   transform, so the first hover retires it with this class (scripts.js).
    Lower specificity than the strip-off rule on purpose: a hovered card still
    powers off with the rest. */
-.card-animate.is-visible.tilt-ready{
+.card-animate.is-visible.hover-ready{
   animation: none;
   opacity: 1;
 }
@@ -248,8 +248,9 @@
   color: inherit;
   -webkit-user-drag: none;
 
+  /* No permanent will-change: it kept every card as its own layer, which
+     softens text. The browser promotes it just for the lift transition. */
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-  will-change: transform;
 }
 
 .level-card:hover{
@@ -300,8 +301,12 @@
   transition: transform 0.45s ease;
 }
 
+/* Parallax: the art drifts against the cursor (scripts.js sets --art-x/y),
+   scaled up enough that its edges never show. Only the art moves, so the
+   card's text stays crisp. */
 .level-card:hover .level-art-img{
-  transform: scale(1.04);
+  transform: translate(var(--art-x, 0px), var(--art-y, 0px)) scale(1.06);
+  transition: transform 0.25s ease-out;
 }
 
 /* No-image animated gradient */

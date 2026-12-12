@@ -668,50 +668,41 @@ function scrambleHero() {
 scrambleHero();
 scrambleText(document.querySelector('#pTitle'));
 
-// Card 3D tilt on hover
+// Card hover: the card lifts (CSS) and its box art drifts a few pixels against
+// the cursor, like looking through a window into the game. Only the art moves:
+// rotating the whole card would resample its text and blur it.
 (() => {
-  if (REDUCED_MOTION || window.matchMedia('(pointer: coarse)').matches) return;
+  if (REDUCED_MOTION || window.matchMedia('(hover: none)').matches) return;
   const grid = document.getElementById('projectsGrid');
   if (!grid) return;
 
-  const MAX_TILT = 1.5;
-  const PERSPECTIVE = 1000;
+  const SHIFT = 8; // px the art drifts at the card's edges (it is scaled to cover this)
 
   grid.addEventListener('mousemove', e => {
     const card = e.target.closest('.project-card');
     if (!card) return;
 
-    // Hold off while the card is still powering on (or off), so the tilt never
-    // cuts an entrance short. Then retire the finished entrance with a class
-    // rather than an inline animation:none: the filter's power-off rule still
-    // outranks the class, so a card you've hovered powers off with the rest.
-    if (!card.classList.contains('tilt-ready')) {
+    // Hold off while the card is still powering on (or off), so hover never
+    // cuts an entrance short. Then retire the finished entrance with a class:
+    // its fill would otherwise keep overriding the hover lift's transform.
+    if (!card.classList.contains('hover-ready')) {
       // animationName skips CSS transitions, which the hover itself starts
       if (card.getAnimations().some(a => a.animationName && a.playState === 'running')) return;
-      card.classList.add('tilt-ready');
+      card.classList.add('hover-ready');
     }
 
     const rect = card.getBoundingClientRect();
     const dx = ((e.clientX - rect.left) / rect.width  - 0.5) * 2;
     const dy = ((e.clientY - rect.top)  / rect.height - 0.5) * 2;
-
-    card.style.transition = 'transform 0.08s ease';
-    card.style.transform = `perspective(${PERSPECTIVE}px) rotateX(${-dy * MAX_TILT}deg) rotateY(${dx * MAX_TILT}deg) translateY(-4px)`;
-    card.style.boxShadow = `${dx * 5}px ${dy * 5}px 14px rgba(255,180,84,0.10), 0 12px 30px rgba(0,0,0,0.48)`;
+    card.style.setProperty('--art-x', `${(-dx * SHIFT).toFixed(1)}px`);
+    card.style.setProperty('--art-y', `${(-dy * SHIFT).toFixed(1)}px`);
   });
 
   grid.addEventListener('mouseout', e => {
     const card = e.target.closest('.project-card');
     if (!card || card.contains(e.relatedTarget)) return;
-
-    card.style.transition = 'transform 0.45s ease, box-shadow 0.45s ease';
-    card.style.transform = '';
-    card.style.boxShadow = '';
-
-    card.addEventListener('transitionend', () => {
-      card.style.transition = '';
-      card.style.transform = '';
-    }, { once: true });
+    card.style.removeProperty('--art-x');
+    card.style.removeProperty('--art-y');
   });
 })();
 
