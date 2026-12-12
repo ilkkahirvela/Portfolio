@@ -18,12 +18,17 @@
 
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.22s ease;
+  /* visibility keeps the closed lightbox's buttons out of the tab order; its
+     delay lets the fade-out finish first */
+  visibility: hidden;
+  transition: opacity 0.22s ease, visibility 0s linear 0.22s;
 }
 
 .lightbox.is-open{
   opacity: 1;
   pointer-events: auto;
+  visibility: visible;
+  transition-delay: 0s;
 }
 
 /* Image frame */

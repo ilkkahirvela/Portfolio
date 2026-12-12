@@ -953,6 +953,7 @@ const onScrollFrame = (() => {
   const videoEl = document.getElementById("lightboxVideo");
   const isVideo = src => /\.(mp4|webm)(\?.*)?$/i.test(src);
   let index = -1;
+  let opener = null;
   let hideTimer;
   let overControl = false;
 
@@ -1023,6 +1024,7 @@ const onScrollFrame = (() => {
       setNavVisibility();
     } else {
       index = newIndex;
+      opener = document.activeElement; // focus goes back here on close
       setImage(index);
       window.HUD?.achieve?.("intel", "INTEL GATHERED: opened the gallery", 50);
       lightbox.classList.add("is-open");
@@ -1031,12 +1033,15 @@ const onScrollFrame = (() => {
       updateCounter();
       setNavVisibility();
       showControls();
+      btnClose.focus({ preventScroll: true });
     }
   }
 
   function close() {
     lightbox.classList.remove("is-open");
     lightbox.setAttribute("aria-hidden", "true");
+    opener?.focus?.({ preventScroll: true });
+    opener = null;
     document.body.classList.remove("lb-lock");
     clearTimeout(hideTimer);
     lightbox.classList.remove("controls-visible");
@@ -1096,6 +1101,15 @@ const onScrollFrame = (() => {
   // Keyboard
   document.addEventListener("keydown", e => {
     if (!lightbox.classList.contains("is-open")) return;
+    // Keep Tab inside the open lightbox: cycle its visible controls
+    if (e.key === "Tab") {
+      const controls = [btnClose, btnPrev, btnNext].filter(c => !c.classList.contains("is-hidden"));
+      const at = controls.indexOf(document.activeElement);
+      e.preventDefault();
+      controls[(at + (e.shiftKey ? -1 : 1) + controls.length) % controls.length].focus();
+      showControls();
+      return;
+    }
     if (e.key === "Escape") close();
     if (e.key === "ArrowRight") next();
     if (e.key === "ArrowLeft") prev();
