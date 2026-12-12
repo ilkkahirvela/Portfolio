@@ -33,41 +33,34 @@
   const elRail = document.getElementById("pRail");
   const elTitleAward = document.getElementById("pTitleAward");
 
-  if (!id) {
-    document.title = "Ilkka Hirvelä | Project";
-    if (elTitle) elTitle.textContent = "Project";
-    if (elLead) elLead.textContent = "Choose a project from the Projects section.";
+  // No id, or one that matches no project: a plain "page not found" with links
+  // to every project, instead of a dead end
+  function showNotFound() {
+    document.title = "Ilkka Hirvelä | Page not found";
+    if (elTitle) elTitle.textContent = "Page not found";
+    if (elLead) elLead.textContent = "This project page doesn't exist, or the link is out of date.";
     if (elTags) elTags.innerHTML = "";
     if (elLinks) elLinks.innerHTML = "";
     if (elBody) {
+      const list = sortedProjects(PROJECTS).map(p =>
+        `<li><a href="project.html?id=${escapeAttr(p.id)}">${escapeHtml(p.title || p.id)}</a>${p.year ? ` <span class="muted">${escapeHtml(String(p.year))}</span>` : ""}</li>`
+      ).join("");
       elBody.innerHTML =
-        `<div class="project-section">
-          <h2>Tip</h2>
-          <p>Open a project using a URL like <code>project.html?id=viridianland</code>.</p>
+        `<div class="project-section project-index">
+          <h2>Projects</h2>
+          <ul>${list}</ul>
         </div>`;
     }
     if (elGallery) elGallery.innerHTML = "";
     if (elRail) elRail.style.display = "none";
-    return;
+    // The HUD bar says "LEVEL BRIEFING" on project pages; hud.js loads after
+    // this script, so relabel once the document has parsed
+    document.addEventListener("DOMContentLoaded", () => window.HUD?.relabel?.("project-details", "PAGE NOT FOUND"), { once: true });
   }
 
-  const project = PROJECTS.find(p => String(p.id || "").toLowerCase() === id);
-
+  const project = id ? PROJECTS.find(p => String(p.id || "").toLowerCase() === id) : null;
   if (!project) {
-    document.title = "Ilkka Hirvelä | Project Not Found";
-    if (elTitle) elTitle.textContent = "Project not found";
-    if (elLead) elLead.textContent = "This project doesn't exist (or the URL is wrong).";
-    if (elTags) elTags.innerHTML = "";
-    if (elLinks) elLinks.innerHTML = "";
-    if (elBody) {
-      elBody.innerHTML =
-        `<div class="project-section">
-          <h2>Tip</h2>
-          <p>Use a URL like <code>project.html?id=viridianland</code>.</p>
-        </div>`;
-    }
-    if (elGallery) elGallery.innerHTML = "";
-    if (elRail) elRail.style.display = "none";
+    showNotFound();
     return;
   }
 

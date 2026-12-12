@@ -382,6 +382,22 @@ body:has(#about) main{
   white-space: nowrap;
 }
 
+/* Project list on the "page not found" view (projectPage.js) */
+#project-details .project-index a{
+  color: var(--accent);
+  text-decoration: none;
+}
+
+#project-details .project-index a:hover,
+#project-details .project-index a:focus-visible{
+  text-decoration: underline;
+}
+
+#project-details .project-index .muted{
+  margin-left: 6px;
+  font-size: 0.9em;
+}
+
 /* Tags */
 /* Tag line under the project title: amber mono caps, pip-separated */
 #project-details .detail-tags{
