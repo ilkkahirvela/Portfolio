@@ -30,6 +30,10 @@
 ============================ */
 html{
   scroll-padding-top: 68px;
+  /* Keep the scrollbar's lane reserved: the lightbox locks scroll with
+     overflow:hidden, and without this the scrollbar vanished and the whole
+     page (fixed chrome included) slid sideways by its width */
+  scrollbar-gutter: stable;
 }
 
 * { box-sizing: border-box; }
