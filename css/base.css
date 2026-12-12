@@ -48,6 +48,21 @@ body{
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Media that arrives after its page is already showing fades in rather than
+   popping in (scripts.js applyArt, projectPage.js fadeInIfLate). An animation,
+   not a transition, so it leaves the elements' own transitions alone. */
+.media-pending{
+  opacity: 0;
+}
+
+@keyframes mediaIn{
+  from{ opacity: 0; }
+}
+
+.media-in{
+  animation: mediaIn 0.3s ease;
+}
+
 ::selection{
   background: rgba(255,180,84,0.30);
   color: var(--text);

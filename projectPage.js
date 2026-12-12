@@ -164,11 +164,31 @@ if (elLinks) {
   const pixelArt = project.content?.pixelArt;
   const gallery = Array.isArray(project.content?.gallery) ? project.content.gallery : [];
 
+  // Media that arrives after the page is already showing (not cached yet, or
+  // a slow connection) fades in instead of popping in. Media that is there
+  // within LATE_MS appears as is: it lands inside the page's own entrance.
+  // Hidden (.media-pending) until then, so it never paints a frame early.
+  const LATE_MS = 100;
+  const renderedAt = performance.now();
+  const fadeInIfLate = (el, url) => {
+    // a video's poster has no load event: watch the same file through an Image
+    const watch = el.tagName === "IMG" ? el : Object.assign(new Image(), { src: url });
+    if (watch.complete) return;
+    el.classList.add("media-pending");
+    const settle = () => {
+      el.classList.remove("media-pending");
+      if (performance.now() - renderedAt > LATE_MS) el.classList.add("media-in");
+    };
+    watch.addEventListener("load", settle, { once: true });
+    watch.addEventListener("error", settle, { once: true });
+  };
+
   // Award badge: an accolade beside the title (e.g. a competition finalist
   // medal), absolutely positioned just right of the heading (see css/project.css).
   if (elTitleAward && award?.image) {
     elTitleAward.innerHTML =
       `<img class="award-badge" src="${escapeAttr(award.image)}" alt="${escapeAttr(award.alt || "Award")}" decoding="async" />`; // above the fold: not lazy
+    fadeInIfLate(elTitleAward.firstElementChild);
   }
 
   if (elGallery) {
@@ -189,23 +209,27 @@ if (elLinks) {
       // the rail shows the thumb and the lightbox (anchor href) gets the full.
       // A clip's thumb is a small muted mp4 (several times lighter than an
       // animated image), with `still` as its poster; reduced motion gets the
-      // still as a plain image instead.
+      // still as a plain image instead. The poster is in the markup so it loads
+      // with the page (only the clip itself waits until it nears the screen),
+      // and the first two items, which sit at the top of the rail, aren't lazy.
       const isClip = src => /\.(mp4|webm)(\?.*)?$/i.test(src || "");
       elGallery.innerHTML = gallery.map((item, i) => {
         const full = typeof item === "string" ? item : item.full;
         const thumb = (typeof item === "string" ? item : item.thumb) || full;
         const alt = `${project.title || "Project"} Screenshot ${i + 1}`;
         const media = isClip(thumb) && !reduceMotion
-          ? `<video data-src="${escapeAttr(thumb)}"${item.still ? ` data-poster="${escapeAttr(item.still)}"` : ""} aria-label="${escapeAttr(alt)}" width="${hintW}" height="${hintH}" muted loop playsinline preload="none"></video>`
-          : `<img src="${escapeAttr((isClip(thumb) || reduceMotion) && item.still ? item.still : thumb)}" alt="${escapeAttr(alt)}" width="${hintW}" height="${hintH}" loading="lazy" decoding="async" />`;
+          ? `<video data-src="${escapeAttr(thumb)}"${item.still ? ` poster="${escapeAttr(item.still)}"` : ""} aria-label="${escapeAttr(alt)}" width="${hintW}" height="${hintH}" muted loop playsinline preload="none"></video>`
+          : `<img src="${escapeAttr((isClip(thumb) || reduceMotion) && item.still ? item.still : thumb)}" alt="${escapeAttr(alt)}" width="${hintW}" height="${hintH}"${i < 2 ? "" : ` loading="lazy"`} decoding="async" />`;
         return `
           <a class="gallery-item" href="${escapeAttr(full)}" target="_blank" rel="noopener">
             ${media}
           </a>
         `;
       }).join("");
+      elGallery.querySelectorAll("img").forEach(img => fadeInIfLate(img));
+      elGallery.querySelectorAll("video[poster]").forEach(v => fadeInIfLate(v, v.getAttribute("poster")));
 
-      // Clips load (poster and video) only as they near the screen, play
+      // Clips load only as they near the screen, play
       // while visible, and pause when scrolled away
       const clips = elGallery.querySelectorAll("video[data-src]");
       if (clips.length) {
@@ -213,7 +237,6 @@ if (elLinks) {
           entries.forEach(({ target: v, isIntersecting }) => {
             if (isIntersecting) {
               if (!v.src) {
-                if (v.dataset.poster) v.poster = v.dataset.poster;
                 v.src = v.dataset.src;
                 v.muted = true;
               }
@@ -248,6 +271,7 @@ if (elLinks) {
     fig.innerHTML =
       `<img class="pixel-art" src="${escapeAttr(src)}" alt="${escapeAttr(pixelArt.alt || "Pixel art")}" loading="lazy" decoding="async" />` +
       (captionHtml ? `<figcaption class="pixel-art__caption">${captionHtml}</figcaption>` : "");
+    fadeInIfLate(fig.firstElementChild);
     const anchorSlug = slug(pixelArt.anchor);
     const target = anchorSlug
       ? elBody.querySelector(`.section-group[data-group="${anchorSlug}"], .project-section[data-section="${anchorSlug}"]`)

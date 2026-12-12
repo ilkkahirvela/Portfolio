@@ -148,6 +148,14 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
       : (gridRect.width - cardRect.width) / 2;
     grid.scrollLeft += (cardRect.left - gridRect.left) - offset;
     updateStripChrome();
+    // The strip is about to be on screen: start the visible cards' art now
+    // rather than after the observer's first pass, which only runs once the
+    // page has already painted (it showed up late, after the page change)
+    const stripRect = grid.getBoundingClientRect();
+    grid.querySelectorAll(".level-art-img[data-bg]").forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.right > stripRect.left - 400 && r.left < stripRect.right + 400) applyArt(el);
+    });
     if (saved.keyboard) {
       grid.querySelectorAll(".level-card").forEach(c => { c.tabIndex = -1; });
       card.tabIndex = 0;
@@ -413,16 +421,25 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
     artObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (!entry.isIntersecting) return;
-        const el = entry.target;
-        if (el.dataset.bg) {
-          el.style.backgroundImage = `url('${el.dataset.bg}')`;
-          el.removeAttribute("data-bg");
-        }
-        artObserver.unobserve(el);
+        applyArt(entry.target);
+        artObserver.unobserve(entry.target);
       });
     }, { rootMargin: "200px 400px", threshold: 0 });
 
     grid.querySelectorAll(".level-art-img[data-bg]").forEach(el => artObserver.observe(el));
+  }
+
+  // Art that isn't cached yet fades in once it has arrived instead of popping
+  // in (.media-in, css/base.css); cached art shows at once
+  function applyArt(el) {
+    const url = el.dataset.bg;
+    if (!url) return;
+    el.removeAttribute("data-bg");
+    const show = () => { el.style.backgroundImage = `url('${url}')`; };
+    const probe = new Image();
+    probe.src = url;
+    if (probe.complete) { show(); return; }
+    probe.decode().catch(() => {}).then(() => { show(); el.classList.add("media-in"); });
   }
 
   function getProjectHref(p) {
