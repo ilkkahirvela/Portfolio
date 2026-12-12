@@ -234,7 +234,7 @@ const PROJECTS = [
     team: 1,
     duration: "~8 weeks",
     image: "media/chessmachine3000/gameplay.webp",
-    preview: "media/chessmachine3000/bot-vs-bot.webp",
+    preview: "media/chessmachine3000/card-loop.webp",
     description:
       "Terminal-based chess engine with a minimax AI opponent. Supports human vs bot and bot vs bot modes with full chess rule coverage.",
     tags: ["C++", "Algorithms"],
