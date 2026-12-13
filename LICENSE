@@ -1,0 +1,31 @@
+Copyright (c) 2026 Ilkka Hirvelä. All rights reserved.
+
+This repository contains the source code, design, artwork, animation and
+written content of Ilkka Hirvelä's personal portfolio website, published at
+https://ilkkahirvela.github.io/Portfolio/.
+
+The repository is public so that it can be viewed and evaluated. That does
+not make it open source. Except as stated below, no license is granted to
+copy, modify, distribute, publish, sublicense or otherwise use any part of
+it, in whole or in part, in any form or medium, without the prior written
+permission of the copyright holder.
+
+Permitted without asking:
+  - viewing the live site and the code in this repository;
+  - forking it on GitHub, to the extent GitHub's Terms of Service allow.
+
+Not permitted without written permission:
+  - reusing the code, the site's design or any of its elements in another
+    website, product or project;
+  - reusing the pixel-art avatar, its animation frames or the sprite sheet
+    (media/avatar/);
+  - reusing any image, video or text from this repository.
+
+Third-party material: the IBM Plex Sans and JetBrains Mono fonts are loaded
+from Google Fonts under their own licenses and are not covered by this notice.
+Screenshots and footage of team projects remain the property of their
+respective rights holders.
+
+Nothing in this notice limits any use permitted by applicable copyright law.
+
+For permission requests, contact hirvela.ilkka@gmail.com.

@@ -34,3 +34,9 @@ Personal portfolio site showcasing my game development projects and technical sk
 - Email: [hirvela.ilkka@gmail.com](mailto:hirvela.ilkka@gmail.com)
 - GitHub: [github.com/ilkkahirvela](https://github.com/ilkkahirvela)
 - Itch.io: [ilkkahi.itch.io](https://ilkkahi.itch.io)
+
+---
+
+## License
+
+© 2026 Ilkka Hirvelä. All rights reserved. This repository is public for viewing only and is not open source: the code, design, artwork and content may not be copied, reused or redistributed without written permission. See [LICENSE](LICENSE) for details.
