@@ -255,8 +255,8 @@ body.has-chrome{
   font-style: italic;
 }
 
-/* everything, the secret too: purple (the site's one purple, as on the
-   trailer button), lined up with the list: the ✦ in the 26px icon column,
+/* everything, the secret too: purple (the site's one purple), lined up
+   with the list: the ✦ in the 26px icon column,
    the words where the titles start */
 .hud-ach__foot .is-true{
   display: grid;

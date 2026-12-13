@@ -1543,3 +1543,35 @@ const onScrollFrame = (() => {
     });
   });
 })();
+
+// Link icons: snap to whole device pixels. The brand marks are small and
+// detailed, and a box landing on half a pixel (the buttons sit wherever the
+// layout puts them) smears every edge across two pixels. The offset goes in
+// `translate`, which adds to the icons' own transform (their 1px lift).
+(() => {
+  const SEL = "#project-details .btn-icon, .contact-btn svg";
+  let queued = false;
+  function snap() {
+    queued = false;
+    const icons = [...document.querySelectorAll(SEL)];
+    if (!icons.length) return;
+    const dpr = window.devicePixelRatio || 1;
+    icons.forEach(i => { i.style.translate = ""; });
+    const offs = icons.map(i => {
+      const r = i.getBoundingClientRect();
+      const off = v => (Math.round(v * dpr) - v * dpr) / dpr;
+      return `${off(r.left).toFixed(3)}px ${off(r.top).toFixed(3)}px`;
+    });
+    icons.forEach((i, n) => { i.style.translate = offs[n]; });
+  }
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(snap); } };
+  queue();
+  window.addEventListener("load", queue);
+  window.addEventListener("resize", queue);
+  window.addEventListener("pageshow", queue);
+  document.fonts?.ready.then(queue);
+  // Sections slide in on entry; measure again once they have settled
+  document.addEventListener("animationend", e => {
+    if (e.target instanceof Element && e.target.querySelector?.(SEL)) queue();
+  });
+})();

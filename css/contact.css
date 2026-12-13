@@ -229,6 +229,10 @@
 .contact-btn svg{ color: var(--accent); transition: color 0.15s ease; }
 .contact-btn--itch svg{ color: #fa5c5c; }
 .contact-btn--secondary svg{ color: #0FBF3E; }
+/* The brand marks fill their whole box, so centred on the line box they sit
+   1px below the caps; lift the icon, never the text */
+.contact-btn--itch svg,
+.contact-btn--secondary svg{ transform: translateY(-1px); }
 @media (hover: hover){
   .contact-btn:hover svg{ color: #0B0908; }
 }

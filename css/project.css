@@ -465,16 +465,20 @@ body:has(#about) main{
 }
 
 #project-details .btn-icon{
-  width: 14px;
-  height: 14px;
+  width: 16px; /* matches the contact buttons; 14px read soft at this size */
+  height: 16px;
   flex-shrink: 0;
   color: var(--accent); /* docs (and any new link type) sit on amber */
   transition: color 0.15s ease;
+  /* Centred in the line box, the icon sits 1px below the caps beside it (the
+     line box keeps room for descenders the caps never use), so lift the icon,
+     never the text */
+  transform: translateY(-1px);
 }
 
 /* Brand color at rest (main-branch palette); neutral dark on hover fill */
 #project-details .btn-itch .btn-icon{ color: #fa5c5c; }
-#project-details .btn-trailer .btn-icon{ color: #B97EE8; }
+#project-details .btn-trailer .btn-icon{ color: #FF0033; }
 #project-details .btn-github .btn-icon{ color: #0FBF3E; }
 
 @media (hover: hover){
