@@ -506,7 +506,7 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
     // so a screen reader doesn't read the whole card as one long link name
     const cardId = `card-${String(p.id ?? index).replace(/[^\w-]/g, "")}`;
     card.setAttribute("aria-labelledby", `${cardId}-title`);
-    card.setAttribute("aria-describedby", `${cardId}-desc ${cardId}-foot`);
+    card.setAttribute("aria-describedby", `${cardId}-tags ${cardId}-desc ${cardId}-foot`);
 
     if (href === "#") {
       card.addEventListener("click", (e) => e.preventDefault());
@@ -561,10 +561,10 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
           <span class="level-stamps">${stamps}</span>
         </div>
         <h3 class="level-title" id="${cardId}-title">${escapeHtml(p.title ?? "Untitled")}</h3>
+        <p class="level-tags" id="${cardId}-tags">${tagsHtml}</p>
         <p class="level-desc" id="${cardId}-desc">${escapeHtml(p.description ?? "")}</p>
         <div class="level-foot" id="${cardId}-foot">
           <span class="level-indicators">${indicatorsHtml}</span>
-          <span class="level-tags">${tagsHtml}</span>
         </div>
         ${href !== "#" ? `<span class="level-enter"><span class="nav-arrow" aria-hidden="true">▸</span> Enter Level</span>` : ""}
       </div>
