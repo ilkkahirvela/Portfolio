@@ -1329,10 +1329,25 @@ const onScrollFrame = (() => {
 (() => {
   const card = document.getElementById("statCard");
   if (!card) return;
+  // Landing with the sheet already on screen (a reload, a #tech-exp link) used
+  // to play the fill under the boot screen, so it was over before anyone saw
+  // it: wait until the boot starts fading out
+  const fill = () => {
+    const boot = document.getElementById("chromeBoot");
+    if (!boot || boot.classList.contains("done")) { card.classList.add("go"); return; }
+    const mo = new MutationObserver(() => {
+      if (boot.isConnected && !boot.classList.contains("done")) return;
+      mo.disconnect();
+      setTimeout(() => card.classList.add("go"), 250);
+    });
+    mo.observe(boot, { attributes: true, attributeFilter: ["class"] });
+    mo.observe(document.body, { childList: true });
+  };
   new IntersectionObserver((entries, obs) => {
-    if (entries[0].isIntersecting) {
-      card.classList.add("go");
+    // any entry, not just the first: one callback can carry several
+    if (entries.some(e => e.isIntersecting)) {
       obs.disconnect();
+      fill();
     }
   }, { threshold: 0.25 }).observe(card);
 })();
