@@ -1456,7 +1456,10 @@ const onScrollFrame = (() => {
   function frame(t) {
     raf = 0;
     if (!running()) return;
-    elapsed += Math.min(t - lastT, 100); // a stalled tab can't skip a whole state
+    // A stalled tab can't skip a whole state, and the first frame after sync()
+    // can carry a timestamp a few ms before lastT: a negative step at elapsed 0
+    // would read as digit 10
+    elapsed += Math.max(0, Math.min(t - lastT, 100));
     lastT = t;
     const s = STATES[state];
     if (s.step) {
