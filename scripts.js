@@ -375,6 +375,7 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
         grid.appendChild(card);
       });
       observeCards();
+      syncClearStamps();
       observeArt();
     }
 
@@ -408,6 +409,51 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
 
     grid.querySelectorAll(".card-animate").forEach(card => obs.observe(card));
   }
+
+  // A level cleared since its card last showed it: the check pops onto
+  // the card once the card is in view (coming back from the project page, the
+  // strip is already scrolled to it). Also run on a back/forward cache
+  // restore, where the cards were built before the visit.
+  // (render() runs before this point, so the observer is made on first use)
+  function clearObserver() {
+    return clearObserver.io ||= new IntersectionObserver((entries, obs) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const card = entry.target;
+        obs.unobserve(card);
+        setTimeout(() => {
+          const stamp = card.querySelector(".mark-pending");
+          if (!stamp) return;
+          stamp.classList.remove("mark-pending");
+          stamp.classList.add("mark-pop");
+          LEVEL_CLEAR.markStamped(card.dataset.id);
+        }, 450);
+      });
+    }, { threshold: 0.6 });
+  }
+
+  function syncClearStamps() {
+    grid.querySelectorAll(".level-card[data-id]").forEach(card => {
+      const id = card.dataset.id;
+      const p = allProjects.find(x => x.id === id);
+      if (!LEVEL_CLEAR.clearable(p) || !LEVEL_CLEAR.isCleared(id)) return;
+      let stamp = card.querySelector(".clear-mark");
+      if (!stamp) {
+        card.querySelector(".level-stamps")?.insertAdjacentHTML("afterbegin", LEVEL_CLEAR.mark());
+        stamp = card.querySelector(".clear-mark");
+        if (!stamp) return;
+      }
+      if (LEVEL_CLEAR.needsStamp(id) && !stamp.classList.contains("mark-pending")) {
+        stamp.classList.add("mark-pending");
+        clearObserver().observe(card);
+      }
+    });
+  }
+  window.addEventListener("pageshow", e => { if (e.persisted) syncClearStamps(); });
+  // A new run (hud.js) wipes the clears: the cards lose their stamps
+  window.addEventListener("levelclear:reset", () => {
+    LEVEL_CLEAR.peel(grid.querySelectorAll(".level-stamps .clear-mark"));
+  });
 
   // Lazy-load card thumbnails: apply data-bg as each card's art nears the
   // viewport. rootMargin preloads a bit ahead so images are ready before they
@@ -483,13 +529,14 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
       ? `<img class="level-award" src="${escapeHtml(awardImg)}" alt="" aria-hidden="true" loading="lazy" decoding="async" />`
       : "";
 
+    // The check only once the visitor has been through the level (LEVEL_CLEAR in
+    // projects.js). It is the topline's only stamp, so it always sits at the
+    // right edge; FEATURED rides in the label on the left instead.
     const statusStamp = p.showStatusStamp === false
       ? ""
       : (p.wip
         ? `<span class="stamp stamp-dev">In Dev</span>`
-        : `<span class="stamp stamp-clear">Clear!</span>`);
-    // The status stamp is the topline's only stamp, so it always sits at the
-    // right edge; FEATURED rides in the label on the left instead.
+        : (LEVEL_CLEAR.isCleared(p.id) ? LEVEL_CLEAR.mark() : ""));
     const stamps = statusStamp;
 
     // The card shows two tags in a fixed order, "<engine or library> · <language>",

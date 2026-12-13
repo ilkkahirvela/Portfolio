@@ -2,7 +2,6 @@ const PROJECTS = [
   {
     id: "coinflippa",
     title: "Coinflippa",
-    showStatusStamp: false,
     year: 2026,
     team: 1,
     duration: "13+ weeks",
@@ -108,7 +107,6 @@ const PROJECTS = [
   {
     id: "kindling",
     title: "Kindling",
-    showStatusStamp: false,
     year: 2026,
     team: 6,
     duration: "10+ weeks",
@@ -521,6 +519,88 @@ function sortedProjects(list = PROJECTS) {
     return (a.order ?? 0) - (b.order ?? 0);
   });
 }
+
+// Level clear: a project earns its green check once the visitor has played
+// its page through (projectPage.js decides when), and keeps it across visits
+// until a New run wipes it. `stamped` lists the ones whose card has already
+// shown the check landing, so it lands there only once.
+const LEVEL_CLEAR = (() => {
+  const KEY = "ih-cleared";
+  function load() {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY)) || {};
+      return { cleared: new Set(s.cleared || []), stamped: new Set(s.stamped || []) };
+    } catch { return { cleared: new Set(), stamped: new Set() }; }
+  }
+  function save(s) {
+    try { localStorage.setItem(KEY, JSON.stringify({ cleared: [...s.cleared], stamped: [...s.stamped] })); }
+    catch { /* storage unavailable: clears last for this page only */ }
+  }
+  return {
+    // Projects that carry no status stamp, and ones still in development, can't be cleared
+    clearable: p => !!p && p.showStatusStamp !== false && !p.wip,
+    isCleared: id => load().cleared.has(id),
+    // true the first time only
+    clear(id) {
+      const s = load();
+      if (s.cleared.has(id)) return false;
+      s.cleared.add(id);
+      save(s);
+      return true;
+    },
+    allCleared() {
+      const s = load();
+      return PROJECTS.filter(this.clearable).every(p => s.cleared.has(p.id));
+    },
+    // A new achievement run starts the levels over too (hud.js). Pages showing
+    // stamps listen for the event and take them off.
+    reset() {
+      save({ cleared: new Set(), stamped: new Set() });
+      window.dispatchEvent(new CustomEvent("levelclear:reset"));
+    },
+    // The check, as markup (cards, the briefing eyebrow, the level nav)
+    mark: (extra = "") => `<span class="clear-mark${extra}" role="img" aria-label="Cleared" title="Cleared">✓</span>`,
+    // Take checks off (.mark-off: a flicker, then it switches off like an old
+    // screen), one after another. One out of view waits until it scrolls in,
+    // so the run reset is seen rather than happening off screen; hidden
+    // (pending) ones just go.
+    peel(stamps) {
+      const go = (s, delay) => {
+        s.classList.remove("mark-pop");
+        s.style.animationDelay = `${delay}ms`;
+        s.classList.add("mark-off");
+        const done = () => s.remove();
+        s.addEventListener("animationend", done, { once: true });
+        setTimeout(done, delay + 900);   // in case the animation never runs
+      };
+      const later = [];
+      let i = 0;
+      for (const s of stamps) {
+        if (s.classList.contains("mark-pending")) { s.remove(); continue; }
+        const r = s.getBoundingClientRect();
+        const inView = r.width && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+        if (inView || !("IntersectionObserver" in window)) go(s, Math.min(i++ * 90, 540));
+        else later.push(s);
+      }
+      if (!later.length) return;
+      let n = 0, last = 0;
+      const io = new IntersectionObserver(entries => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          io.unobserve(e.target);
+          // ones scrolling in together still go one after another
+          const now = performance.now();
+          n = now - last > 600 ? 0 : n + 1;
+          last = now;
+          go(e.target, 250 + Math.min(n * 90, 540));
+        }
+      }, { threshold: 0.9 });
+      later.forEach(s => io.observe(s));
+    },
+    needsStamp: id => { const s = load(); return s.cleared.has(id) && !s.stamped.has(id); },
+    markStamped(id) { const s = load(); s.stamped.add(id); save(s); },
+  };
+})();
 
 // ============================
 // Shared UI builders

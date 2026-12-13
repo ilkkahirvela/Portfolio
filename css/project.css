@@ -200,6 +200,13 @@ body:has(#about) main{
   color: var(--muted);
 }
 
+/* The cleared check after LEVEL BRIEFING: its tail dips below the caps'
+   baseline, so it reads low; a pixel up (owner asked) */
+#project-details .briefing-eyebrow .clear-mark{
+  position: relative;
+  top: -1px;
+}
+
 #project-details .briefing-eyebrow:empty{
   display: none;
 }
@@ -755,6 +762,26 @@ body:has(#about) main{
   gap: 14px;
 
   animation: fadeUp 0.4s ease 0.44s both;
+}
+
+/* A cleared level's check sits on the divider above the level nav, centred,
+   on a patch of page background so the line breaks around it. Fixed height so
+   its middle lands on the 1px line (the border sits just above top: 0). */
+#project-details .level-nav{
+  position: relative;
+}
+
+#project-details .level-clear-mark{
+  position: absolute;
+  top: -9.5px;   /* half its height + half the line: measured, ink centred on the line */
+  left: 0;
+  right: 0;
+  width: fit-content;
+  height: 18px;
+  margin: 0 auto;
+  padding: 0 12px;
+  line-height: 18px;
+  background: var(--bg);
 }
 
 #project-details .level-nav:empty{

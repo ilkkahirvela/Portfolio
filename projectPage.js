@@ -82,11 +82,13 @@
   // Briefing eyebrow: LEVEL BRIEFING + status stamp
   const elBriefing = document.getElementById("pBriefing");
   if (elBriefing) {
+    // The check only once the level has been played through (see the level
+    // clear block below, which adds it then)
     const stamp = project.showStatusStamp === false
       ? ""
       : (project.wip
         ? `<span class="stamp stamp-dev">In Dev</span>`
-        : `<span class="stamp stamp-clear">Clear!</span>`);
+        : (LEVEL_CLEAR.isCleared(project.id) ? LEVEL_CLEAR.mark() : ""));
     elBriefing.innerHTML =
       `<span>Level Briefing</span>${stamp}`;
   }
@@ -308,6 +310,48 @@ if (elLinks) {
     const prev = idx > 0 ? sorted[idx - 1] : null;
     const next = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null;
     elLevelNav.innerHTML = (prev || next) ? slot(prev, "prev") + slot(next, "next") : "";
+  }
+
+  // Level clear: reaching the end of the page (the level nav) clears the
+  // level. A green check pops onto the divider above the level nav, where the
+  // visitor is, and into the briefing eyebrow; the card on the home page gets
+  // it on the way back.
+  if (LEVEL_CLEAR.clearable(project)) {
+    const endEl = elLevelNav && elLevelNav.childElementCount ? elLevelNav : document.getElementById("pBody");
+    const endStamp = (slam) => {
+      if (!elLevelNav || !elLevelNav.childElementCount) return;
+      elLevelNav.insertAdjacentHTML("afterbegin", LEVEL_CLEAR.mark(" level-clear-mark" + (slam ? " mark-pop" : "")));
+    };
+
+    // `fresh`: after a New run the visitor may be standing at the end already;
+    // the level clears again only once they've left it and come back
+    let io = null;
+    const arm = (fresh = false) => {
+      io?.disconnect();
+      let away = !fresh;
+      io = new IntersectionObserver(entries => {
+        if (!entries.some(e => e.intersectionRatio >= 0.6)) { away = true; return; }
+        if (!away) return;
+        io.disconnect();
+        LEVEL_CLEAR.clear(project.id);
+        endStamp(true);
+        if (elBriefing && project.showStatusStamp !== false) {
+          elBriefing.insertAdjacentHTML("beforeend", LEVEL_CLEAR.mark(" mark-pop"));
+        }
+        if (LEVEL_CLEAR.allCleared()) window.HUD?.achieve?.("all-clear", "ALL CLEAR: every level cleared");
+      }, { threshold: 0.6 });
+      if (endEl) io.observe(endEl);
+    };
+
+    if (LEVEL_CLEAR.isCleared(project.id)) endStamp(false);
+    else arm();
+
+    // A new run (hud.js) wipes the clears: take the stamps off and make this
+    // level clearable again
+    window.addEventListener("levelclear:reset", () => {
+      LEVEL_CLEAR.peel(document.querySelectorAll("#pBriefing .clear-mark, .level-clear-mark"));
+      arm(true);
+    });
   }
 
   // -----------------------
