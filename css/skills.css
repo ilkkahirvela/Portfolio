@@ -42,14 +42,54 @@
   padding: 22px;
 }
 
-/* 25×27 source sprite at 4×: integer scale keeps the pixels uniform */
-#avatarImg{
+/* 25×27 source sprite at 4×: integer scale keeps the pixels uniform. The
+   canvas is the animated version (avatar.js), swapped in for the still. */
+#avatarImg,
+#avatarCanvas{
   width: 100px;
   height: 108px;
   image-rendering: pixelated;
   border: 1px solid rgba(255,180,84,0.14);
   border-radius: var(--radius-sm);
   background: #0A0806;
+}
+
+#avatarCanvas{
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+/* Rows that make the avatar do something when clicked (avatar.js tags them) */
+.char-rows .is-trick{
+  cursor: pointer;
+}
+
+.char-rows .is-trick b{
+  transition: color 0.15s ease;
+}
+
+@media (hover: hover){
+  #avatarCanvas:hover{
+    border-color: rgba(255,180,84,0.45);
+  }
+
+  .char-rows .is-trick:hover b{
+    color: var(--accent);
+  }
+
+  /* Drawn as a background, not text-decoration: a decoration would also
+     sit under the status LED and pulse with it */
+  .char-rows .is-trick:hover span{
+    background-image: linear-gradient(to right, currentColor 50%, transparent 50%);
+    background-size: 4px 1px;
+    background-repeat: repeat-x;
+    background-position: 0 100%;
+  }
+}
+
+#avatarCanvas:focus-visible{
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 .char-rows{
