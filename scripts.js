@@ -171,13 +171,13 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
     });
   }
 
-  // LEVEL SCOUT: deliberately inspect three different levels. A card only
+  // SCOUT: deliberately inspect three different levels. A card only
   // counts once the pointer has lingered on it (or it gains keyboard focus), so
   // a quick sweep across the strip doesn't earn it by accident.
   const scouted = new Set();
   function scoutCard(card) {
     scouted.add(card.href);
-    if (scouted.size >= 3) window.HUD?.achieve?.("scout", "LEVEL SCOUT: browsed the levels", 150);
+    if (scouted.size >= 3) window.HUD?.achieve?.("scout", "SCOUT: browsed the levels");
   }
   let dwellCard = null;
   let dwellTimer;
@@ -315,7 +315,7 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
       chip.addEventListener("click", () => {
         if (tag === activeTag) return; // no-op re-click; don't replay the switch
         activeTag = tag;
-        if (tag !== "All") window.HUD?.achieve?.("curator", "CURATOR: filtered the archive", 50);
+        if (tag !== "All") window.HUD?.achieve?.("curator", "CURATOR: filtered the archive");
         renderFilterChips();
         rerender();
       });
@@ -1166,7 +1166,7 @@ const onScrollFrame = (() => {
       index = newIndex;
       opener = document.activeElement; // focus goes back here on close
       setImage(index);
-      window.HUD?.achieve?.("intel", "INTEL GATHERED: opened the gallery", 50);
+      window.HUD?.achieve?.("intel", "INTEL GATHERED: opened the gallery");
       lightbox.classList.add("is-open");
       lightbox.setAttribute("aria-hidden", "false");
       document.body.classList.add("lb-lock");
@@ -1305,7 +1305,7 @@ const onScrollFrame = (() => {
   copyBtn?.addEventListener("click", e => {
     e.stopPropagation();
     navigator.clipboard.writeText(EMAIL).then(() => {
-      window.HUD?.achieve?.("contact", "CONTACT ACQUIRED", 200);
+      window.HUD?.achieve?.("contact", "CONTACT ACQUIRED");
       clearTimeout(copyResetTimer);
       copyBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Copied!`;
       copyResetTimer = setTimeout(() => { copyBtn.innerHTML = originalCopyHtml; }, 1200);
@@ -1363,7 +1363,7 @@ const onScrollFrame = (() => {
   const STATES = {
     continue: { title: "Continue?",       credit: "02", step: 900, next: "last" },
     last:     { title: "Last chance",     credit: "01", step: 620, next: "over" },
-    over:     { title: "Game over",       credit: "00", wait: 7000, next: "still" },
+    over:     { title: "Game over",       credit: "00", wait: 20000, next: "still" },
     still:    { title: "Still here?",     credit: "00", wait: 6000, next: "fine" },
     // Short beats on purpose: the concession lands in two punches (FINE is the
     // curter one), then FREE PLAY is the payoff
@@ -1422,7 +1422,10 @@ const onScrollFrame = (() => {
     const s = STATES[next];
     // Joining keeps free play free; otherwise the coin just went in
     const credit = next === "joined" ? (from === "free" ? null : "01") : s.credit;
-    if (next === "free") window.HUD?.achieve?.("patience", "PATIENCE PAYS", 300);
+    if (next === "free") {
+      window.HUD?.achieve?.("patience", "PATIENCE PAYS");
+      window.HUD?.toyPlayed?.();   // achievements off: a one-time pointer to them (START still pays it out)
+    }
     channelSwitch(() => {
       screen.dataset.state = next;
       window.HUD?.relabel?.("contact", s.title.toUpperCase());
@@ -1489,12 +1492,24 @@ const onScrollFrame = (() => {
     }, true);
   }
 
-  // Only run the clock while the screen is in view: no idle ticking (or
-  // background-tab wakeups) when it's scrolled away
+  // Only run the clock while the visitor is actually at the screen: nearly
+  // all of it in view (or, if it's taller than the window, filling most of
+  // it), then a short settle before the count starts. A screen just peeking
+  // in under the stat sheet used to play the whole sequence unseen.
+  const SETTLE_MS = 800;
+  let settleTimer = 0;
   new IntersectionObserver(entries => {
-    onScreen = entries[0].isIntersecting;
-    sync();
-  }, { threshold: 0.3 }).observe(screen);
+    const e = entries[entries.length - 1];
+    const there = e.intersectionRatio >= 0.85 || e.intersectionRect.height >= window.innerHeight * 0.7;
+    if (!there) {
+      clearTimeout(settleTimer);
+      settleTimer = 0;
+      onScreen = false;
+      return;
+    }
+    if (onScreen || settleTimer) return;
+    settleTimer = setTimeout(() => { settleTimer = 0; onScreen = true; sync(); }, SETTLE_MS);
+  }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) }).observe(screen);
 })();
 
 // Footer email: click copies address, href keeps mailto for right-click
@@ -1515,6 +1530,7 @@ const onScrollFrame = (() => {
   link.addEventListener("click", e => {
     e.preventDefault();
     navigator.clipboard.writeText("hirvela.ilkka@gmail.com").then(() => {
+      window.HUD?.achieve?.("contact", "CONTACT ACQUIRED");
       announcer.textContent = "";
       announcer.textContent = "Email address copied to clipboard";
       if (!toast) return;

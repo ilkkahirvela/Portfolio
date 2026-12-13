@@ -15,7 +15,8 @@ footer{
 }
 
 .footer-thanks{
-  margin: 0 0 10px;
+  width: fit-content;   /* hovering it (hud.js) counts only over the words */
+  margin: 0 auto 10px;
   font-size: 0.7rem;
   letter-spacing: 0.26em;
   text-transform: uppercase;

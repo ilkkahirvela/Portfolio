@@ -9,6 +9,8 @@
 
   /* Blinking chrome would freeze at its dim keyframe: pin it fully visible */
   .press-start,
+  .hud-start,
+  .hud-ach__list .is-secret.is-locked i,
   .insert-coin,
   .stamp-dev,
   .char-rows .online::before{

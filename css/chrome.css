@@ -72,8 +72,484 @@ body.has-chrome{
   color: var(--accent);
 }
 
-.hud-score{
+/* The achievement count is the panel's button */
+.hud-ach-toggle{
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 -8px 0 0;
+  padding: 6px 8px;
   white-space: nowrap;
+
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.hud-ach-toggle:hover,
+.hud-ach-toggle[aria-expanded="true"]{
+  color: var(--text);
+  border-color: rgba(255,180,84,0.35);
+}
+
+.hud-ach-toggle:focus-visible{
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.hud-ach-count i{
+  font-style: normal;
+  margin-right: 5px;
+}
+
+/* Unlocked since the panel was last opened: the star lights and glows
+   softly (never dims: the corner only ever glows, owner's call) */
+.hud-ach-toggle.has-new .hud-ach-count i{
+  color: var(--accent);
+  animation: hudNudge 1.4s ease-in-out infinite;
+}
+
+/* Completionist: a platinum colour, set by re-pointing --accent on the star,
+   the panel row and the toast, so every accent inside them follows */
+.hud-ach-toggle.is-complete .hud-ach-count i,
+.hud-ach__list .is-complete,
+.hud-toast.is-complete{
+  --accent: #DCE6EF;
+}
+
+.hud-ach-toggle.is-complete .hud-ach-count i,
+.hud-ach__list .is-complete.is-got i{
+  color: var(--accent);
+  text-shadow: 0 0 6px rgba(220,230,239,0.6);
+}
+
+.hud-ach__list .is-complete.is-got{
+  background: linear-gradient(90deg, rgba(220,230,239,0.07), transparent 70%);
+}
+
+.hud-ach__list .is-complete.is-got b{
+  color: var(--accent);
+}
+
+.hud-toast.is-hint{
+  border-left-color: var(--muted);
+}
+
+.hud-toast.is-hint b{
+  color: var(--muted);
+}
+
+.hud-toast.is-complete{
+  box-shadow: 0 0 22px rgba(220,230,239,0.18);
+}
+
+.hud-toast.is-complete b{
+  text-shadow: 0 0 8px rgba(220,230,239,0.55);
+}
+
+/* The diamond (hud.js gemSvg): crisp pixel art with a slow pulsing glow */
+.hud-gem{
+  display: block;
+  overflow: visible;
+}
+
+.hud-ach__list .is-complete.is-got .hud-gem,
+.hud-toast__gem .hud-gem,
+.hud-ach-count .hud-gem{
+  filter: drop-shadow(0 0 3px rgba(220,230,239,0.55));
+  animation: gemGlow 2.8s ease-in-out infinite;
+}
+
+@keyframes gemGlow{
+  50%{ filter: drop-shadow(0 0 7px rgba(220,230,239,0.9)); }
+}
+
+/* the Completionist row centres its diamond against the two lines of text */
+.hud-ach__list li.is-complete{
+  align-items: center;
+}
+
+/* the toast leads with a big diamond */
+.hud-toast.is-complete{
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 14px;
+  align-items: center;
+}
+
+.hud-toast__gem{
+  grid-row: span 2;
+}
+
+.hud-ach-count .hud-gem{
+  display: inline-block;
+  vertical-align: -1px;
+}
+
+/* A row unlocked while the panel is open lights up in place */
+.hud-ach__list li.is-new{
+  animation: achNew 1.6s ease-out;
+}
+
+@keyframes achNew{
+  0%, 25%{ background-color: rgba(255,180,84,0.2); }
+  100%{ background-color: transparent; }
+}
+
+/* Panel open: toasts sit just above the panel (hud.js keeps --above at the
+   panel's top edge) and rise in / fade up in place, instead of sliding in from
+   the screen edge across it. The slot moves smoothly when the panel opens or
+   closes, so a toast already showing rides up above it, or drops back down to
+   its usual place. Phones play toasts in the bar, below the panel already. */
+@media (min-width: 641px){
+  .hud-toasts{
+    transition: bottom 0.3s ease, right 0.3s ease;
+  }
+
+  body.hud-ach-open .hud-toasts{
+    right: 12px;
+    bottom: var(--above, 116px);
+  }
+
+  body.hud-ach-open .hud-toast{
+    opacity: 0;
+    transform: translateY(8px);
+    transition: transform 0.25s ease, opacity 0.25s ease;
+  }
+
+  body.hud-ach-open .hud-toast.show{
+    opacity: 1;
+    transform: none;
+  }
+
+  body.hud-ach-open .hud-toast.leaving{
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+/* Secret achievement: off the list until found (or until everything else is) */
+.hud-ach__list .is-secret.is-locked{
+  background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(255,180,84,0.03) 6px 12px);
+}
+
+/* its hollow ✧ is grey like the other locked marks and glows softly in its
+   own colour (it used to blink dim in amber) */
+.hud-ach__list .is-secret.is-locked i{
+  color: var(--muted);
+  animation: hudGlowSelf 1.4s ease-in-out infinite;
+}
+
+@keyframes hudGlowSelf{
+  50%{ text-shadow: 0 0 2px currentColor, 0 0 9px currentColor; }
+}
+
+.hud-ach__foot .is-doubt{
+  color: var(--text);
+  font-style: italic;
+}
+
+/* everything, the secret too: purple (the site's one purple, as on the
+   trailer button), lined up with the list: the ✦ in the 26px icon column,
+   the words where the titles start */
+.hud-ach__foot .is-true{
+  display: grid;
+  grid-template-columns: 26px auto;
+  column-gap: 10px;
+  align-items: center;
+  color: #B97EE8;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-shadow: 0 0 8px rgba(185,126,232,0.45);
+}
+
+.hud-ach__foot .is-true i{
+  font-style: normal;
+  font-size: 0.8rem;
+  letter-spacing: normal;   /* the line's spacing would nudge the mark off centre */
+  text-align: center;
+}
+
+/* ...and New run's hold fill turns the same purple */
+.hud-ach__foot.is-true-end .hud-ach__btn.is-hold::before{
+  background: #B97EE8;
+}
+
+/* Achievements off: an ACHIEVEMENTS label sits where the count goes
+   (it glows three times on the first page of a visit, see hud.js) */
+.hud-start{
+  display: none;
+  color: var(--accent);
+}
+
+/* Every time the label calls for attention it glows the same soft way:
+   the first page of a visit (.is-fresh, after the boot screen), and
+   hud.js nudge() (.is-nudge: the achievement-missed hint, the bottom of a
+   page, hovering THANKS FOR PLAYING). It used to blink to dark: no more. */
+.hud-ach-toggle.is-fresh .hud-start{
+  animation: hudNudge 1.3s ease-in-out 0.6s 3;
+}
+
+.hud-ach-toggle.is-nudge .hud-start{
+  animation: hudNudge 1.3s ease-in-out 3;
+}
+
+@keyframes hudNudge{
+  50%{ text-shadow: 0 0 2px rgba(255,180,84,0.9), 0 0 10px rgba(255,180,84,0.8); }
+}
+
+.hud-ach-toggle.is-off .hud-start{ display: inline; }
+.hud-ach-toggle.is-off .hud-ach-count{ display: none; }
+
+/* Achievements panel: rises from the count, above the bar */
+.hud-ach{
+  position: fixed;
+  right: 12px;
+  bottom: 50px;
+  z-index: 1250;
+  width: min(340px, calc(100vw - 24px));
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+
+  font-family: var(--mono);
+  background: #100E0B; /* opaque: page text behind it would read through */
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--accent);
+  border-radius: var(--radius-md);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.55);
+}
+
+.hud-ach:focus{
+  outline: none;
+}
+
+.hud-ach__head{
+  position: sticky;
+  top: 0;
+  z-index: 2; /* above the positioned bits scrolling under it (hold buttons, rows) */
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 12px 14px 10px;
+  background: #100E0B;
+  border-bottom: 1px solid rgba(255,180,84,0.12);
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hud-ach__head b{
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.hud-ach__list{
+  list-style: none;
+  margin: 0;
+  /* no top padding: the Completionist row's tint meets the header */
+  padding: 0 0 4px;
+}
+
+.hud-ach__list li{
+  display: grid;
+  /* every icon column fits the 26px diamond, so all the titles line up */
+  grid-template-columns: 26px 1fr;
+  gap: 10px;
+  align-items: start;
+  padding: 9px 14px;
+}
+
+.hud-ach__list li + li{
+  border-top: 1px solid rgba(255,180,84,0.06);
+}
+
+.hud-ach__list i{
+  font-style: normal;
+  text-align: center;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+.hud-ach__list div{
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.hud-ach__list b{
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.hud-ach__list span{
+  font-size: 0.68rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.hud-ach__list .is-got i{
+  color: var(--accent);
+}
+
+.hud-ach__list .is-locked b{
+  color: var(--muted);
+  letter-spacing: 0.2em;
+}
+
+.hud-ach__list .is-locked span{
+  font-style: italic;
+  opacity: 0.8;
+}
+
+.hud-ach__foot{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px 12px;
+  border-top: 1px solid rgba(255,180,84,0.12);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.hud-ach__foot p,
+.hud-ach__start p{
+  margin: 0;
+}
+
+/* Before a run: the pitch and the start button sit above the list */
+.hud-ach__start{
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px 14px;
+  border-bottom: 1px solid rgba(255,180,84,0.12);
+  font-size: 0.68rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.hud-ach__btn,
+.hud-ach__end{
+  font: inherit;
+  font-family: var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.hud-ach__btn{
+  padding: 7px 12px;
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: #100E0B;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+}
+
+.hud-ach__btn:hover{
+  background: #FFC878;
+}
+
+.hud-ach__end{
+  padding: 4px 8px;
+  font-size: 0.56rem;
+  color: var(--muted);
+  background: none;
+  border: 1px solid rgba(255,180,84,0.18);
+}
+
+.hud-ach__end:hover{
+  color: var(--text);
+  border-color: rgba(255,180,84,0.45);
+}
+
+/* Hold to act (End run, New run): a fill creeps across while held (and drains
+   quickly on release), and the button starts to tremble as it nears the end */
+.is-hold{
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+
+.is-hold::before{
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(255,138,61,0.28), rgba(255,180,84,0.38));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s ease-out;
+}
+
+.is-hold span{
+  position: relative;
+}
+
+/* on the solid amber button the fill is a pale wash instead */
+.hud-ach__btn.is-hold::before{
+  background: rgba(255,255,255,0.5);
+}
+
+.is-hold.is-holding{
+  animation: holdShake var(--hold, 1.2s) linear both;
+}
+
+.hud-ach__end.is-holding{
+  color: var(--text);
+  border-color: rgba(255,180,84,0.6);
+}
+
+.is-hold.is-holding::before{
+  transform: scaleX(1);
+  transition: transform var(--hold, 1.2s) cubic-bezier(0.4, 0, 0.9, 0.6);
+}
+
+@keyframes holdShake{
+  0%, 45%{ transform: translate(0, 0); }
+  52%{ transform: translate(0.5px, 0); }
+  59%{ transform: translate(-0.5px, 0); }
+  66%{ transform: translate(0.5px, 0.5px); }
+  72%{ transform: translate(-0.5px, 0); }
+  78%{ transform: translate(1px, -0.5px); }
+  83%{ transform: translate(-1px, 0); }
+  88%{ transform: translate(1px, 0.5px); }
+  92%{ transform: translate(-1px, -0.5px); }
+  96%{ transform: translate(1px, 0); }
+  100%{ transform: translate(0, 0); }
+}
+
+.hud-ach__btn:focus-visible,
+.hud-ach__end:focus-visible{
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Off: the list is a preview of what a run holds */
+.hud-ach.is-off .hud-ach__list{
+  opacity: 0.6;
 }
 
 @media (max-width: 640px){
@@ -150,7 +626,7 @@ body.has-chrome{
     border: 0;
     border-top: 1px solid var(--accent);
     border-left: 3px solid var(--accent);
-    background: #100E0B; /* opaque: the score underneath shouldn't ghost through */
+    background: #100E0B; /* opaque: the count underneath shouldn't ghost through */
     transform: translateY(100%);
   }
 
@@ -160,6 +636,16 @@ body.has-chrome{
 
   .hud-toast b{
     font-size: 0.56rem;
+  }
+
+  /* the bar is only 42px tall: a smaller diamond */
+  .hud-toast__gem .hud-gem{
+    width: 26px;
+    height: 22px;
+  }
+
+  .hud-toast.is-complete{
+    column-gap: 10px;
   }
 
   .hud-toast span{
